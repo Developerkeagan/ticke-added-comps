@@ -68,7 +68,7 @@ P=lambda x,t,g,p=0:put(fx,x,t,g,p)
 c=L["h1"]+.62;P(scrape(.35),c,.5);P(boom(),c,.5);b=W("h3",5)+.25;P(screech(),b,.32);P(boom(),b,.9);P(boom(3,36),W("t1",3),.7)
 wind=flt(flt(noise(L["d1"]-L["a1"]),220,"high"),700)*(.5+.5*np.sin(tt(L["d1"]-L["a1"])[:]*.9)**2);P(wind*env(len(wind),1.5,1.5),L["a1"],.05)
 f=W("b1",5)+.35;P(flt(noise(.12),3000,"high")*np.exp(-tt(.12)*40),f,.5);k=E["b2"]+.15
-P(scrape(.3),k+.08,.5,.3);P(scrape(.3),k+.4,.8,-.2);P(screech(.8),k+.5,.26);P(boom(),k+1.0,.9);P(clunk(200),L["b3"]-.2,.4);P(boom(3,38),L["b4"],.5)
+P(scrape(.3),k+.08,.5,.3);P(scrape(.3),k+.4,.8,-.2);P(screech(.8),k+.5,.26);P(boom(),k+1.1,.9);P(clunk(200),L["b3"]-.2,.4);P(boom(3,38),L["b4"],.5)
 a0=L["c2"]+.65;[P(scrape(.22),a0+i*(E["c2"]-.15-a0)/9,.35+.07*i,.6*(-1)**i) for i in range(9)];P(screech(),E["c2"]-.15,.28);P(boom(),E["c2"]-.15,.8)
 for i in range(16):P(clink(),L["d1"]+i*.21+.05*rng.random(),.07,rng.uniform(-.6,.6))
 for i in range(3):P(clunk(150),W("d1",11)+.5+i*1.047,.35)
