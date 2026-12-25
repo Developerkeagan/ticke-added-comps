@@ -1,6 +1,6 @@
-# The Saga Map: seven books, 84 episodes
+# The Saga Map: seven books, 84 chapters
 
-Every chapter is one video of two minutes or less. Each line ends on the moment where the video cuts.
+The whole book is written. Each chapter ends on the line where its video should cut. **This file gives away the ending.**
 
 ## The rules of this world
 
@@ -23,109 +23,111 @@ Every chapter is one video of two minutes or less. Each line ends on the moment 
 | Dolores Quan | Earth's ambassador, a retired primary school teacher |
 | Iselin Maur | Oorin delegate who knows what the bones are |
 | Amaro Thane | Speaker of the Long Table, charming and wrong |
+| Nell Abara | The girl who found the footprint, later the finder |
+| Ilu | Who is really behind the Hush |
 | Ushk Taveth | The beaten Hand of the Ninth Fleet |
 
-## Book One: Small Bones (written)
+## Book One: Small Bones
 
-1. The Grave on Mars. *A rover is coming over the ridge.*
-2. Tansy. *"That's a grave. And whoever dug it is still alive."*
-3. Eleven Grams. *The bone is growing back, and it is eating the tray.*
-4. The Vote. *"I'll need Mercury."*
-5. The Year They Ate a Planet. *"I keep thinking about who he told."*
-6. Halloran's Question. *His first lie, four years too late.*
-7. The Questioning. *Someone in the gallery heard "only small".*
-8. The Skarn. *"Their sun. It isn't there."*
-9. Arrival. *"I think you've been given some old information."*
-10. Three Seconds. *"All ships. Forward."*
-11. Two Minutes. *Fighters: 0.*
-12. Two Weeks. *"Don't worry. There's only a few of us."*
+- **1. The Grave on Mars** Cuts on: It was looking for signs of life.
+- **2. Tansy** Cuts on: "It's a pet," she said. "That's a grave. And whoever dug it is still alive."
+- **3. Eleven Grams** Cuts on: And it was using the tray to do it.
+- **4. The Vote** Cuts on: "No," she said.
+- **5. The Year They Ate a Planet** Cuts on: "Everyone talks about who dug it," said Reyes. "I keep thinking about who he told."
+- **6. Halloran's Question** Cuts on: It was the first lie he had ever told, and it was already four years too late.
+- **7. The Questioning** Cuts on: He had heard *charming*, and *defenseless*, and *only small*.
+- **8. The Skarn** Cuts on: "It isn't there," she said.
+- **9. Arrival** Cuts on: "Good evening," said Halloran Reyes. "I think you've been given some old information."
+- **10. Three Seconds** Cuts on: "All ships," said Taveth. "Forward."
+- **11. Two Minutes** Cuts on: *Evening meal in four hours.*
+- **12. Two Weeks** Cuts on: "Don't worry," she said. "There's only a few of us."
 
 ## Book Two: The Five Hundred
 
-13. The Visitors. The Table sees humans for the first time. *They ask for Odrun, and are told he does not exist.*
-14. Dolores. Earth sends a schoolteacher as ambassador. *She makes the Speaker apologise.*
-15. A Seat at the Back. Humans are offered the worst chair. *They thank everyone and ask for one small rule.*
-16. The List. Five hundred weapons they want banned. *Number one makes the whole Table laugh.*
-17. The Reading. Each name is sillier than the last. *Dolores laughs too, half a second late.*
-18. Out of Kindness. The Table signs it as a joke. *Only Iselin Maur's hand is shaking.*
-19. The Missing Page. Number 500 is blank. *"We'd rather not say it out loud."*
-20. The Parade. Taveth goes home to an arch with his name on it. *He asks them to pull it down.*
-21. The Prison Garden. Wanjiru looks for Odrun. *She finds a circle of nine stones.*
-22. Small Print. Tessim is told to file the treaty. *Every entry has a page of instructions attached.*
-23. How to Take It Apart. The instructions explain how to dismantle each weapon safely. *You can't write that unless you have built one.*
-24. Four Hundred and Ninety-Nine. Tessim asks Dolores directly. *"We didn't want anyone else to find out how easy it was."*
+- **13. The Visitors** Cuts on: On the back of it she had written, *You know him, don't you?*
+- **14. Dolores** Cuts on: Then I noticed that there was a delegate at the far end of the passage, half in the shadow, who had been watching us the entire time. It was Iselin Maur. As I looked at her, she raised one finger, and laid it slowly across her lips.
+- **15. A Seat at the Back** Cuts on: "Five hundred," she said.
+- **16. The List** Cuts on: *Last inspected.*
+- **17. The Reading** Cuts on: She put them back on. She turned over the last sheet of paper. And I was near enough to see that there was a number at the top of it, and that all the rest of the page was white.
+- **18. Out of Kindness** Cuts on: "No," she said. "We didn't leave it out."
+- **19. The Missing Page** Cuts on: "Not everything," I said.
+- **20. The Parade** Cuts on: The young Hand lifted the blade. And the baker, who had never in her life done anything that anyone noticed, walked out into the middle of that empty road, in front of four million people, and stood in the way.
+- **21. The Prison Garden** Cuts on: Then all the lamps in the garden went out.
+- **22. Small Print** Cuts on: *How to Take It Apart Safely.*
+- **23. How to Take It Apart** Cuts on: I turned around. I went down instead of up. I went along the corridor to a door with a paper flower pinned on it, and I knocked with three hands at once.
+- **24. Four Hundred and Ninety-Nine** Cuts on: "He's reading it," said Tunde. "And he isn't laughing."
 
 ## Book Three: The Broken Seal
 
-25. The Empty Moon. Human settlers name their first new world. *A child finds a footprint.*
-26. The Bruul. A power greater than the Skarn has read the treaty. *They want to collect.*
-27. A Reasonable Offer. They ask Earth to hand over number 40. *Dolores says no, thank you.*
-28. The Settlement at Harrow. Nine thousand settlers, one school. *The signal stops mid-song.*
-29. One Warning. Reyes sends the shortest message of his life. *They reply with a picture of the school.*
-30. Unlocking. Six keys and six people. *One of them refuses to turn it.*
-31. Number Seventy-One. It does not explode. *Every Bruul ship forgets how to move.*
-32. Eleven Hundred Statues. The fleet hangs in the dark, alive and helpless. *The humans start bringing them food.*
-33. The Table Stops Laughing. They open the treaty again. *They begin to count.*
-34. The Ones Who Ran. Four races leave in the night. *They take a copy of the list.*
-35. Harrow School. Wanjiru reads out nine thousand names. *The last one is alive.*
-36. The Sixth Key. Tunde learns who refused, and why. *It was Reyes.*
+- **25. The Empty Moon** Cuts on: They were moving.
+- **26. The Bruul** Cuts on: "You only have the one moon," he said. "I do hope that nothing happens to it."
+- **27. A Reasonable Offer** Cuts on: It stopped.
+- **28. The Settlement at Harrow** Cuts on: But I ran.
+- **29. One Warning** Cuts on: "All right," said Halloran Reyes. "Get me the six."
+- **30. Unlocking** Cuts on: "Thank God," said Sister Agnes, much too loudly, because she was deaf. "I was so afraid that it would be all of us."
+- **31. Number Seventy-One** Cuts on: "About three days," said Reyes.
+- **32. Eleven Hundred Statues** Cuts on: And he'd taken the notes.
+- **33. The Table Stops Laughing** Cuts on: Now there were fifty-seven.
+- **34. The Ones Who Ran** Cuts on: "They say that there's someone knocking."
+- **35. Harrow School** Cuts on: It lay in pieces on the ground. She didn't seem to know that she'd dropped it.
+- **36. The Sixth Key** Cuts on: "Because next time," he said, "I want every one of them to wonder if it was the person sitting next to them."
 
 ## Book Four: New Worlds
 
-37. The Door Network. Every star is one step away. *Something is already using the doors.*
-38. Snow. Orrel sees it for the first time and thinks of a pilot. *She writes to his mother.*
-39. The World That Asked. A dying planet begs to be conquered. *Earth has no word for yes.*
-40. The Governor. One human takes the offer. *He likes being thanked.*
-41. A Flag on Someone's House. The first human wrong. *Nobody at home wants to hear it.*
-42. Dolores Takes the Bus. She goes alone to tell him to stop. *He has number 12.*
-43. Humans Against Humans. The rings point the wrong way. *Reyes takes off his uniform.*
-44. The Quiet Mutiny. The governor's own cooks save the day. *One shot is fired.*
-45. Dolores. *Tessim cannot finish the sentence.*
-46. An Empty Chair. Sixty races stand for a schoolteacher. *The sixty-first is missing.*
-47. The New Rule. No human may govern another people, ever. *It passes ten to nine.*
-48. The Knock. Something at the edge of the map answers the doors. *It knocks nine times.*
+- **37. The Door Network** Cuts on: "No," said Nell. She'd gone white around the mouth. "It's the other way about."
+- **38. Snow** Cuts on: "To the humans," it said. "Please. We hear that you are strong. We'd like to surrender."
+- **39. The World That Asked** Cuts on: He bent down his head.
+- **40. The Governor** Cuts on: It fitted him perfectly.
+- **41. A Flag on Someone's House** Cuts on: "Well," said Dolores Quan, "I'd better take him some lunch."
+- **42. Dolores Takes the Bus** Cuts on: "I only want them to be *quiet*," he said. "I just need everyone to be quiet, so I can think."
+- **43. Humans Against Humans** Cuts on: He couldn't hear the singing, of course. But he could see that all around the lake there were lights, very small ones. There were thousands upon thousands of them. They'd started to move up the hill.
+- **44. The Quiet Mutiny** Cuts on: There was one shot.
+- **45. Dolores** Cuts on: We stayed there until it got light.
+- **46. An Empty Chair** Cuts on: *Tell the girl that she was right. It had nine.*
+- **47. The New Rule** Cuts on: "They're off by *nine*," she said.
+- **48. The Knock** Cuts on: It had walked slowly, to let him keep up.
 
 ## Book Five: What the Oorin Knew
 
-49. The Side Door. Tessim steals a key. *Odrun is alive.*
-50. Give It Back. Wanjiru returns the glass case. *He asks where the ribs are.*
-51. Why She Was Afraid. Iselin finally talks. *The Oorin did not breed the motts. They were left a few.*
-52. The Races Before. There were others who found the bones. *There is a map of where they used to be.*
-53. The Hush. Something comes for those who grow too bright. *It is why the Oorin only watch.*
-54. Eleven Thousand Years of Silence. They knew every time. *They never warned anyone.*
-55. The Sun in a Box. Humanity is the brightest thing in the sky. *It has been bright for thirty years.*
-56. The First Star. One goes out. *It does not explode. It is just gone.*
-57. The Vote, Again. Hide, or stand? *Tunde's daughter asks for the microphone.*
-58. The Skarn Arrive. Another great fleet at Earth. *They have come to help.*
-59. Taveth's Request. The old Hand wants the front line. *He asks for no parade.*
-60. Lights Out. Earth opens the box around its sun. *Something has already seen.*
+- **49. Pebbles** Cuts on: "Excuse me," it said. "Is that somebody from Earth?"
+- **50. Give It Back** Cuts on: "Then it can hear nothing else," said Iselin Maur. "In all the world, it can hear nothing else but you."
+- **51. Why She Was Afraid** Cuts on: "We hung ten thousand of them up in our streets," said Iselin. "We thought that they were lanterns. And then, one night, in the middle of the summer, there was a knock at the door."
+- **52. The Races Before** Cuts on: "Would you?" said Iselin. "Would you have believed me?" She looked round at us, one after another. "Dolores Quan told the truth to that whole hall for three days. I watched what happened to her."
+- **53. The Hush** Cuts on: "It's why there were nine stones," said Odrun, a little embarrassed. "It was one for each turn. I thought she might not be able to sleep, otherwise."
+- **54. Eleven Thousand Years of Silence** Cuts on: "He's the man on the chair," said Tunde.
+- **55. The Man on the Chair** Cuts on: And behind it, over the roofs of the city, very gently, the sun began to go down in the middle of the day.
+- **56. The First Star** Cuts on: "—anybody receiving?" it said. "This is Vell. Is there anyone there? Something's the matter. We can't hear the bells."
+- **57. The Vote, Again** Cuts on: "It's not that," called Orrel Vesh. She was bent over the set at the side of the hall, with a hand pressed to her ear. She'd gone rigid. "It's not from the line. It's from behind us. It's ships." She turned up her face, and I've never seen such an expression on it. "It is a fleet. It's *Skarn*."
+- **58. The Skarn Arrive** Cuts on: "You've been asked," he said.
+- **59. Taveth's Request** Cuts on: "It's a sandwich," said Reyes. "I always bring one extra."
+- **60. Lights Out** Cuts on: There weren't any stars.
 
 ## Book Six: The Hush
 
-61. Nine Knocks. It arrives without ships. *Sound stops working.*
-62. Number Two Hundred. The treaty is suspended. *Nothing happens.*
-63. One by One. Humans empty the list. *Four hundred and ninety-eight left. Then none.*
-64. The Moon. *There used to be a moon.*
-65. What It Wants. Orrel works out that it is not hunting. *It is answering.*
-66. The Oldest Signal. Every bone has been calling all along. *It has been calling one name.*
-67. Taveth's Charge. He buys eleven minutes. *He uses the last one to say thank you.*
-68. The Watcher's Report. Odrun reads his four hundred pages aloud to it. *It stops to listen.*
-69. The Man and His Dog. *It asks a question.*
-70. Not a Monster. The Hush is what remains of the people who made the motts. *It has been looking for its pets.*
-71. Reyes Turns Off the Rings. The bravest order in history. *All eighteen thousand cannons go dark.*
-72. Hold Out Your Hand. Wanjiru opens the glass case. *Something very large becomes very gentle.*
+- **61. Nine Knocks** Cuts on: *GET THE FIVE*, he wrote.
+- **62. Number Two Hundred** Cuts on: It put the finger in its mouth.
+- **63. One by One** Cuts on: "No," he said.
+- **64. The Moon** Cuts on: I put down my pen.
+- **65. What It Wants** Cuts on: "We do," said the first of them. "We have been trying to get up the courage to tell you."
+- **66. The Oldest Signal** Cuts on: "I believe," said a deep, slow voice, "that this is mine."
+- **67. Taveth's Charge** Cuts on: Then the lamp went out.
+- **68. The Watcher's Report** Cuts on: "This is the last of it," said Odrun. "It's an entry that I made many times. I'm afraid that it's not scientific." He looked out shyly, into that enormous listening dark. "It's about a man who had a dog."
+- **69. The Man and His Dog** Cuts on: "It wants to know if I have seen them," he said.
+- **70. Not a Monster** Cuts on: I had thought that the Hush was the worst thing I should ever hear. But that was before it had started to cry.
+- **71. Reyes Turns Off the Rings** Cuts on: And Wanjiru Pike took up the glass case, and went to open the door.
+- **72. Hold Out Your Hand** Cuts on: "Tessim?" she said. "Tessim, he's *petting* us."
 
 ## Book Seven: Number Five Hundred
 
-73. After. The stars come back, one at a time. *Not all of them.*
-74. The Bill. The galaxy counts what it lost. *They look at the humans.*
-75. The Trial. Humanity stands on the round floor. *Tessim is called as a witness.*
-76. Three Hundred Years of Pages. Tessim reads the truth. *For the first time, the clerk speaks.*
-77. The Blank Page. The Table demands number 500. *The humans finally say its name.*
-78. The Most Dangerous Thing. It is not a bomb. It is the bone itself, given to a people with nothing. *It once turned a small, frightened world into this.*
-79. The Little World. A dying people, no number, no friends. *They have just learned to make fire.*
-80. Breaking the Treaty. The humans break their own law. *They leave a gift where the sun comes first.*
-81. The Watchers. Humans take over the old Martian outpost. *This time they say hello.*
-82. Reyes on the Bench. One last sandwich. *He leaves the other half.*
-83. Going Home. Odrun walks to the canyon. *Nine stones are waiting.*
-84. Dot. *"You were very good company."*
+- **73. After** Cuts on: "Who is going to pay for it?" she said.
+- **74. The Bill** Cuts on: "We thought that you should be the ones to hold it," he said.
+- **75. The Trial** Cuts on: "Let it be noted," said the Speaker gently, "that the Table calls the clerk."
+- **76. Three Hundred Years of Pages** Cuts on: "Where's the other?" she said.
+- **77. The Blank Page** Cuts on: *Nor ever to give it,* it said, *to anyone at all.*
+- **78. The Most Dangerous Thing** Cuts on: "I need to ask you all something," she said slowly. "It's about a world I heard of. It hasn't got a number."
+- **79. The Little World** Cuts on: "I'll fetch my coat," I said.
+- **80. Breaking the Treaty** Cuts on: "No," said Wanjiru Pike. "No, sweetheart. We thought that we'd stay."
+- **81. The Watchers** Cuts on: "He said that he'd be late," said Tunde. He was looking up at the door. "He said to start without him."
+- **82. Reyes on the Bench** Cuts on: "It's yours," I said. "He's been keeping it for you."
+- **83. Going Home** Cuts on: There was a small dark speck on the slope below him, and it had stopped, too. It lifted its cameras. It'd found something, and it was going to take a picture.
+- **84. Dot** Cuts on: You were very good company.

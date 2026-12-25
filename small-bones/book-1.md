@@ -32,7 +32,7 @@ He put on his suit and carried her outside.
 
 He chose a place where the sun came first in the mornings, because she had liked to be warm. He dug with his fingers. He laid her down on her side with her legs tucked in, the way she slept. He covered her with red dust. Then he gathered nine small stones and set them around her in a circle, because he could not stand to leave a place that looked like nothing had happened there.
 
-He said something. The suit recorded it. When I finally heard that recording, forty years later, in a room full of generals, I had to put down my pen.
+He said something. The suit recorded it. When I finally heard that recording, more than twenty years later, in a room full of generals, I had to put down my pen.
 
 He said, "You were very good company."
 
@@ -686,4 +686,3 @@ And then, after a moment, in case we might be frightened, she added the most ter
 
 "Don't worry," she said. "There's only a few of us."
 
-*End of Book One*
