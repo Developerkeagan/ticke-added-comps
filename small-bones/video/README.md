@@ -1,30 +1,30 @@
 # Small Bones: the videos
 
-Landscape 1920x1080, 30 fps. Ten 2-minute parts make one full episode.
+Landscape 1920x1080, 30 fps. A YouTube playlist called **Small Bones**; every episode has its own name.
 
-    season-01/episode-01/part-01.mp4      finished video, ready to post
-    season-01/episode-01/part-01/         its narration, timing, shots and sound
-    kit/                                  the reusable cast, aliens, ships and places
-    tools/                                voice, render, sound, finish, join
+    episodes/01-the-grave-on-mars/full.mp4      the episode (6:18), ready to post
+    episodes/01-the-grave-on-mars/full/         its narration, timing, shots and sound
+    episodes/01-the-grave-on-mars/short.mp4     the first 2-minute cut (older synthesised sound)
+    episodes/01-the-grave-on-mars/youtube.md    title, description, hashtags; thumbnail.jpg beside it
+    kit/                                        the reusable cast, aliens, ships and places
+    sounds/                                     real music and recorded effects, all public domain (CREDITS.md)
+    tools/                                      voice, render, score, finish
 
-| Part | Story covered | Ends on |
+| Episode | Story | Ends on |
 |---|---|---|
-| 01 | Oorin on Mars, Dot's grave, the rover, the bones, the copies, the 61 races | The machine wakes up, cut to black |
+| 1. The Grave on Mars | Oorin on Mars, Dot's grave, the rover, the bones, the vote, the 61 races, the secret machine | The machine wakes up, cut to black |
 
-Each part ends on a tense scene and about a second of black, never on-screen hook text, so parts can sit back to back.
+Episodes end on a tense scene and about a second of black, never on-screen hook text.
 
-## Join the parts into a YouTube episode
+## Make a new episode
 
-    tools/join.sh season-01/episode-01      -> full-episode.mp4
-
-## Make a new part
-
-1. Copy a part folder and write the narration in `script.json` (voice `am_puck`, speed .95).
+1. Copy an episode's `full` folder and write the narration in `script.json` (voice `am_puck`, speed .95).
    Hard names go in `"say"` (e.g. `"Oorin":"Orinn"`): the voice uses the second spelling, captions keep the first.
-2. `python3 ../../story-kit/tools/voice.py <part dir> <kokoro model dir>`
-3. Write the scenes in `shots.js`, and `audio.py` for score and effects (instruments are in `tools/sound.py`).
-4. `node tools/render.cjs <part dir> --out <dir> --times 3,10,25` for test stills.
-5. `node tools/render.cjs <part dir> --out <part dir>/build/frames --fps 30`, `python3 <part dir>/audio.py`, `tools/finish.sh <part dir>`
+2. `python3 ../../story-kit/tools/voice.py <folder> <kokoro model dir>`
+3. Write the scenes in `shots.js`, and `audio.py` for music and effects:
+   `p.track(name, from, to, offset, dB)` lays a piece of music, `p.sfx(name, time, dB, ...)` plays a recording, `p.bed(name, from, to, dB)` loops a background. See `tools/score.py`.
+4. `node tools/render.cjs <folder> --out <dir> --times 3,10,25` for test stills.
+5. `node tools/render.cjs <folder> --out <folder>/build/frames --fps 30`, `python3 <folder>/audio.py`, `tools/finish.sh <folder>`
 
 ## What is in the kit
 
@@ -32,4 +32,6 @@ Each part ends on a tense scene and about a second of black, never on-screen hoo
 - `aliens.js`: Skarn (battle armour or cloak), Hask, Dot, Dot's bones, the Oorin and Skarn ships, the rover
 - `worlds.js`: Earth (day or night), Mars, `LP.place.` canyon, outpost, pyramid, war, control, lab, city, meeting, council, skarnHall, hangar, and `LP.machine()`
 
-Land shapes come from Natural Earth (public domain). Music and effects are original and synthesised in code.
+- `worlds2.js`: sailing ships at sea, sliced loaf, glyph tablet, newspapers, desert landing, power meter, building, bone lattice tunnel, growing dish, Lagos street, council station, microscope, glowing jar
+
+Land shapes come from Natural Earth (public domain). Music and effects: see `sounds/CREDITS.md`.

@@ -84,7 +84,7 @@ LP.person=(o={})=>{seed=o.seed||7;const f=o.sex==='f',B=o.bulk||1,D={...D0,...(o
  const HW=w('head',1);let ey=null;if(!o.head||o.head==='human')humanHead(P,{...o,skin:sk},D.head,HW);else LP.heads[o.head](P,o,D.head,HW,b.head);
  const m=new THREE.SkinnedMesh(P.build(true),o.mat||LP.mat);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.add(b.hips);m.bind(new THREE.Skeleton(bones));
  const root=new THREE.Group();root.add(m);root.scale.setScalar(o.h||1);const c={root,b,o,D,mesh:m};
- if(!o.head||o.head==='human'){ey=face({...o,skin:sk},0);b.head.add(ey);c.face=ey.set}else{c.face=(q={})=>{if(c.lids)c.lids.scale.y=(q.blink||0)>.5?.12:1}}if(b.head.userData.lids)c.lids=b.head.userData.lids;
+ if(!o.head||o.head==='human'){ey=face({...o,skin:sk},0);b.head.add(ey);c.face=ey.set}else{c.face=(q={})=>{if(c.lids){const k=(q.blink||0)>.5?.12:1;if(c.lidY===undefined){const m=new THREE.Box3();c.lids.traverse(n=>{if(n.geometry){n.geometry.computeBoundingBox();const g=n.geometry.boundingBox.clone();if(n!==c.lids)g.translate(n.position);m.union(g)}});c.lidY=(m.min.y+m.max.y)/2}c.lids.scale.y=k;c.lids.position.y=c.lidY*(1-k)}}}if(b.head.userData.lids)c.lids=b.head.userData.lids;
  const rest={};for(const n of names)rest[n]=b[n].position.clone();
  c.reset=()=>{for(const n of names){b[n].rotation.set(0,0,0);b[n].position.copy(rest[n])}for(const s of[1,-1]){const q=s>0?'L':'R';b['arm'+q].rotation.z=s*.07;b['fore'+q].rotation.x=-.18;b['hand'+q].rotation.x=-.05;if(o.arms4){b['arm2'+q].rotation.z=s*.16;b['fore2'+q].rotation.x=-.5}}c.face();root.rotation.set(0,0,0);return c};
  c.at=(x,y,z,r=0)=>{root.position.set(x,y,z);root.rotation.set(0,r,0);return c};c.look=(y=0,p=0,r=0)=>{b.head.rotation.set(p*.65,y*.65,r);b.neck.rotation.set(p*.35,y*.35,0);return c};
