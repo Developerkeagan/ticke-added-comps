@@ -8,7 +8,9 @@ k=Kokoro(f"{md}/kokoro-v1.0.onnx",f"{md}/voices-v1.0.bin"); w=WhisperModel("base
 norm=lambda s:re.sub(r"[^a-z0-9]","",s.lower())
 out=[np.zeros(int(24000*.35))]; t=.35; L={}; words=[]
 for id,text,pause in S["lines"]:
-    x,sr=k.create(text,voice=S["voice"],speed=S["speed"],lang="en-us")
+    say=text  # optional "say":{"Name":"spoken spelling"} in script.json; captions keep the real spelling
+    for q,z in S.get("say",{}).items(): say=say.replace(q,z)
+    x,sr=k.create(say,voice=S["voice"],speed=S["speed"],lang="en-us")
     nz=np.where(np.abs(x)>.01)[0]; x=x[max(0,nz[0]-480):nz[-1]+1400]; d=len(x)/sr
     a=np.interp(np.arange(0,d,1/16000),np.arange(len(x))/sr,x).astype(np.float32)
     hw=[q for s in w.transcribe(a,word_timestamps=True)[0] for q in s.words]
