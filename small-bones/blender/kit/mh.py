@@ -173,7 +173,7 @@ class Human:
                 for o in s.objs:
                     if o.data.shape_keys and a in o.data.shape_keys.key_blocks:o.data.shape_keys.key_blocks[a].value=v
         return s
-def human(gender=1,age=.6,muscle=.5,weight=.5,height=.5,prop=.65,race=None,skin_='middleage_caucasian_male',tint=(1,1,1),gray=0,details={},wear=(),hair=None,haircol=None,brows='mindfront_eyebrows_01',browcol=None,eye='brown',lashes='mindfront_eyelashes_01',beard=None,face=True,sub=1,name='human',rough=.46,warp=None,skinf=None,eyef=None):
+def human(gender=1,age=.6,muscle=.5,weight=.5,height=.5,prop=.65,race=None,skin_='middleage_caucasian_male',tint=(1,1,1),gray=0,details={},wear=(),hair=None,haircol=None,brows='mindfront_eyebrows_01',browcol=None,eye='brown',lashes='mindfront_eyelashes_01',beard=None,face=True,sub=1,name='human',rough=.46,warp=None,skinf=None,eyef=None,slim=.80,waist=.90):
     V0,uv,F,G=base();V_=V0.copy();macro(V_,gender,age,muscle,weight,height,prop,race);detail(V_,details);warp and warp(V_,G);H=Human();H.objs=[];ground=V_[G['body'],1].min();FT={}
     if face:
         for n in FACE:
@@ -205,7 +205,7 @@ def human(gender=1,age=.6,muscle=.5,weight=.5,height=.5,prop=.65,race=None,skin_
         return o
     mf=lambda **k:(lambda p,h:clothmat(os.path.join(h['dir'],h['material']),os.path.basename(h['dir']),**k))
     for w in wear:
-        w=(w,{}) if isinstance(w,str) else w;k=dict(w[1]);a={q:k.pop(q) for q in('push','sb_','solid') if q in k};add(w[0],mf(**k),**a)
+        w=(w,{}) if isinstance(w,str) else w;k=dict(w[1]);a={q:k.pop(q) for q in('push','sb_','solid') if q in k};add(w[0],mf(**k),**a)['worn']=1
     # eyes: textured ball under a wet clear shell
     em,et,eb=shader('eye');im=nd(et,'ShaderNodeTexImage');im.image=tex(f'{X_}/makehuman_system_assets/eyes/materials/{eye}_eye.png');et.links.new(im.outputs[0],eb.inputs['Base Color']);eb.inputs['Roughness'].default_value=.08;eb.inputs['Coat Weight'].default_value=1;eb.inputs['Coat Roughness'].default_value=.02;eb.inputs['Subsurface Weight'].default_value=.05;eb.inputs['Subsurface Scale'].default_value=.004;add('low-poly',eyef() if eyef else em,sb_=1)
     if hair:h=(hair,{}) if isinstance(hair,str) else hair;k=dict(h[1]);a={q:k.pop(q) for q in('push',) if q in k};add(h[0],mf(kind='hair',tint=haircol,**k),**a)
@@ -226,8 +226,27 @@ def human(gender=1,age=.6,muscle=.5,weight=.5,height=.5,prop=.65,race=None,skin_
     for n,b in R_.items():
         if b.get('parent'):a.edit_bones[n].parent=a.edit_bones[b['parent']]
     bpy.ops.object.mode_set(mode='OBJECT');r.hide_render=True;H.rig=r;H.root=r;H.h=float(cv(V_[G['body']]-off)[:,2].max());H.name=name
+    for o in [o for o in H.objs if o.get('worn')]:tailor(o,r,slim,waist)
+    [tailor(o,r,slim-.09,waist-.04) for o in H.objs if o.name.startswith('body')] if wear else 0
     for o in H.objs:o.parent=r;m=o.modifiers.new('rig','ARMATURE');m.object=r;o.modifiers.move(len(o.modifiers)-1,0)
     return H
+def tailor(o,r,slim,waist):
+    "take the clothes in: sleeves towards the arm bones, the trunk towards the spine"
+    n=len(o.data.vertices);v=np.zeros(n*3);o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);N={g.index:g.name for g in o.vertex_groups};W={k:np.zeros(n) for k in N.values()}
+    for i,q in enumerate(o.data.vertices):
+        for g in q.groups:W[N[g.group]][i]=g.weight
+    d=np.zeros_like(v)
+    for q in 'lr':
+        for b in('upperarm_','lowerarm_'):
+            w=W.get(b+q)
+            if w is None:continue
+            B=r.data.bones[b+q];a=np.array(B.head_local);c=np.array(B.tail_local)-a;t=np.clip((v-a)@c/(c@c),0,1);p=a+t[:,None]*c;fade=np.where(t>.8,1-(t-.8)*3.2,1) if b[0]=='l' else 1;d+=(p-v)*((1-slim)*w*fade)[:,None]
+        w=W.get('clavicle_'+q)
+        if w is not None:d[:,2]-=w*.012
+    c=sum(W.get(k,0) for k in('spine_01','spine_02','pelvis'));c=c+.5*W.get('spine_03',0)+.6*(W.get('thigh_l',0)+W.get('thigh_r',0))*(v[:,2]>r.data.bones['thigh_l'].head_local.z-.18);d[:,0]-=v[:,0]*c*(1-waist);x=(v+d).ravel()
+    if o.data.shape_keys:
+        for k in o.data.shape_keys.key_blocks:q=np.zeros(n*3);k.data.foreach_get('co',q);k.data.foreach_set('co',q+d.ravel())
+    o.data.vertices.foreach_set('co',x);o.data.update()
 def _hairmat(col,gray=0,rough=.32):
     m=bpy.data.materials.new('strands')
     try:m.use_nodes=True
