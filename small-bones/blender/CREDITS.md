@@ -60,3 +60,5 @@
 **Earth and Moon maps:** NASA imagery, as packaged with three.js.
 **In-between frames:** RIFE (MIT licence).
 **Music and sound recordings:** see `../video/sounds/CREDITS.md`.
+
+**Motion capture:** mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. BVH conversion by Bruce Hahne.

@@ -207,13 +207,13 @@ def human(gender=1,age=.6,muscle=.5,weight=.5,height=.5,prop=.65,race=None,skin_
     for w in wear:
         w=(w,{}) if isinstance(w,str) else w;k=dict(w[1]);a={q:k.pop(q) for q in('push','sb_','solid') if q in k};add(w[0],mf(**k),**a)['worn']=1
     # eyes: textured ball under a wet clear shell
-    em,et,eb=shader('eye');im=nd(et,'ShaderNodeTexImage');im.image=tex(f'{X_}/makehuman_system_assets/eyes/materials/{eye}_eye.png');et.links.new(im.outputs[0],eb.inputs['Base Color']);eb.inputs['Roughness'].default_value=.08;eb.inputs['Coat Weight'].default_value=1;eb.inputs['Coat Roughness'].default_value=.02;eb.inputs['Subsurface Weight'].default_value=.05;eb.inputs['Subsurface Scale'].default_value=.004;add('low-poly',eyef() if eyef else em,sb_=1)
+    em,et,eb=shader('eye');im=nd(et,'ShaderNodeTexImage');im.image=tex(f'{X_}/makehuman_system_assets/eyes/materials/{eye}_eye.png');eh=nd(et,'ShaderNodeHueSaturation');eh.inputs['Hue'].default_value=.525 if eye=='brown' else .5;eh.inputs['Saturation'].default_value=.62 if eye=='brown' else .9;et.links.new(im.outputs[0],eh.inputs['Color']);et.links.new(eh.outputs[0],eb.inputs['Base Color']);eb.inputs['Roughness'].default_value=.08;eb.inputs['Coat Weight'].default_value=1;eb.inputs['Coat Roughness'].default_value=.02;eb.inputs['Subsurface Weight'].default_value=0;eb.inputs['Subsurface Scale'].default_value=.004;add('low-poly',eyef() if eyef else em,sb_=1)
     if hair:h=(hair,{}) if isinstance(hair,str) else hair;k=dict(h[1]);a={q:k.pop(q) for q in('push',) if q in k};add(h[0],mf(kind='hair',tint=haircol,**k),**a)
     if brows:add(brows,mf(kind='hair',tint=browcol or haircol))
     if lashes:add(lashes,mf(kind='hair',tint='#1a1412'))
     if beard:add(beard[0],mf(kind='hair',tint=beard[1]))
     tb=[q for q in glob.glob(f'{X_}/makehuman_system_assets/teeth/*/*.mhclo')];add(os.path.basename(os.path.dirname(sorted(tb)[0])),mf(kind='x',rough=.25))
-    BF=[(i,t) for g,i,t in F if g=='body' and not all(q in hide for q in i)];used=sorted({q for i,_ in BF for q in i});mp={q:j for j,q in enumerate(used)};o=mk('body',cv(V_[used]-off),[[mp[q] for q in i] for i,_ in BF],uv,[t for _,t in BF],skinf(skin(skin_)) if skinf else skinmat(skin(skin_),tint,gray=gray,rough=rough));bind(o,WA[used],{k:cv(Z[used]) for k,Z in FT.items()} if face else None);q=o.modifiers.new('sub','SUBSURF');q.levels=q.render_levels=sub
+    BF=[(i,t) for g,i,t in F if g=='body' and not all(q in hide for q in i)];used=sorted({q for i,_ in BF for q in i});H.used=np.array(used);mp={q:j for j,q in enumerate(used)};o=mk('body',cv(V_[used]-off),[[mp[q] for q in i] for i,_ in BF],uv,[t for _,t in BF],skinf(skin(skin_)) if skinf else skinmat(skin(skin_),tint,gray=gray,rough=rough));bind(o,WA[used],{k:cv(Z[used]) for k,Z in FT.items()} if face else None);q=o.modifiers.new('sub','SUBSURF');q.levels=q.render_levels=sub
     # skeleton from the joint cubes of the shaped body
     R_=json.load(open(D+'/rigs/standard/rig.game_engine.json'));a=bpy.data.armatures.new('rig');r=link(bpy.data.objects.new('rig',a));bpy.context.view_layer.objects.active=r;bpy.ops.object.mode_set(mode='EDIT')
     def pt(e):
@@ -253,7 +253,7 @@ def _hairmat(col,gray=0,rough=.32):
     except Exception:pass
     t=m.node_tree;t.nodes.clear();o=nd(t,'ShaderNodeOutputMaterial');h=nd(t,'ShaderNodeBsdfHairPrincipled');i=nd(t,'ShaderNodeHairInfo');r=nd(t,'ShaderNodeValToRGB');h.parametrization='COLOR'
     r.color_ramp.interpolation='CONSTANT';c=np.array(hx(col));r.color_ramp.elements[0].color=(*c,1);e=r.color_ramp.elements[1];e.position=max(.001,1-gray);e.color=(.62,.61,.59,1);t.links.new(i.outputs['Random'],r.inputs[0]);t.links.new(r.outputs[0],h.inputs['Color']);h.inputs['Roughness'].default_value=rough;h.inputs['Radial Roughness'].default_value=.4;t.links.new(h.outputs[0],o.inputs[0]);return m
-def strands(H,n=14000,length=.022,col='#1a120c',gray=0,comb=(0,-.2,-.35),curl=0,wild=.25,zone='scalp',lift=.5,taper=.4,rad=.00007,front=.815,fade=.35,part=0,seed=1):
+def strands(H,n=14000,length=.022,col='#1a120c',gray=0,comb=(0,-.2,-.35),curl=0,wild=.25,zone='scalp',lift=.5,taper=.4,rad=.00007,front=.815,fade=.35,part=0,seed=1,sleek=0,side=0):
     "real hair: thousands of separate strands rooted in the skin. zone: scalp or beard"
     B=[o for o in H.objs if o.name.startswith('body')][0];g=np.random.default_rng(seed);me=B.data;N=len(me.vertices);v=np.zeros(N*3);me.vertices.foreach_get('co',v);v=v.reshape(-1,3);top=v[:,2].max();hd=v[v[:,2]>top-.22];cx=0;cy=(hd[:,1].min()+hd[:,1].max())/2;ry=(hd[:,1].max()-hd[:,1].min())/2;me.calc_loop_triangles();T=np.array([t.vertices[:] for t in me.loop_triangles]);C_=v[T].mean(1);hh=.225
     def inz(p,j=0):
@@ -265,9 +265,35 @@ def strands(H,n=14000,length=.022,col='#1a120c',gray=0,comb=(0,-.2,-.35),curl=0,
     if part:cb=cb*np.ones((n,1));cb[:,0]+=np.sign(p[:,0]-part)*.5
     fl=np.array([[noise.noise(V(q_*22)),noise.noise(V(q_*22+9)),noise.noise(V(q_*22+19))] for q_ in p]);d0=nr*lift+cb*.35+g.normal(0,wild*.4,(n,3))+fl*wild;d1=cb+nr*.12+fl*wild*1.6+g.normal(0,wild*.35,(n,3));P=np.zeros((n,S_,3));P[:,0]=p-nr*.001;cur=P[:,0].copy();ph=g.random(n)*6.28+fl[:,0]*9
     e1=np.cross(nr,[0,0,1.]);e1/=np.maximum(np.linalg.norm(e1,axis=1,keepdims=True),1e-6);e2=np.cross(nr,e1)
-    for s in range(1,S_):
+    if sleek:
+        # combed flat: every strand walks back over the skull itself, held a few millimetres off the skin
+        from scipy.spatial import cKDTree
+        S_=12;t=np.linspace(0,1,S_);j=g.choice(len(T),60000,p=ar/ar.sum());uu=g.random((60000,2));ff=uu.sum(1)>1;uu[ff]=1-uu[ff];sk=a[j]+uu[:,:1]*(b-a)[j]+uu[:,1:]*(c-a)[j];sn=np.cross(b-a,c-a);sn=(sn/np.maximum(np.linalg.norm(sn,axis=1,keepdims=True),1e-12))[j];KT=cKDTree(sk);P=np.zeros((n,S_,3));P[:,0]=p-nr*.001;cur=p.copy();hz=np.clip((p[:,2]-(top-hh))/hh,0,1);vol=sleek*(.25+.75*ed)*g.uniform(.25,1.0,n);way=np.array([noise.noise(V((q_[0]*70,q_[2]*18,3+q_[1]*18))) for q_ in p])
+        for s in range(1,S_):
+            w=t[s];di,ix=KT.query(cur,k=6);N_=sn[ix].mean(1);N_/=np.linalg.norm(N_,axis=1,keepdims=True);Q=sk[ix].mean(1);back=np.clip((cur[:,1]-cy)/ry,-1,1);up=np.clip((cur[:,2]-(top-.09))/.09,0,1);F=np.stack([side*up*(back<.3)+way*.16-np.sign(p[:,0])*.10*np.clip(back,0,1),1.0-.75*np.clip(back,0,1),-(1-up)*.55-1.5*np.clip(back,0,1)**2],1)+g.normal(0,wild*.05,(n,3));F-=N_*(F*N_).sum(1,keepdims=True);F/=np.maximum(np.linalg.norm(F,axis=1,keepdims=True),1e-6);cur=cur+F*(L/(S_-1))[:,None];on=((cur-Q)*N_).sum(1,keepdims=True);cur=cur-N_*on+N_*(vol*min(1,w*3.2)*(1-.35*w))[:,None]+N_*.0004;P[:,s]=cur
+    for s in range(1,0 if sleek else S_):
         w=t[s];d=d0*(1-w)+d1*w;tn=(d*nr).sum(1,keepdims=True);d=d-nr*np.minimum(tn,0)*1.05+nr*.05;d/=np.linalg.norm(d,axis=1,keepdims=True);cur=cur+d*(L/(S_-1))[:,None];P[:,s]=cur
         if curl:P[:,s]+=curl*(e1*np.cos(ph+s*1.7)[:,None]+e2*np.sin(ph+s*1.7)[:,None])*w**.5
     hc=bpy.data.hair_curves.new('strands');hc.add_curves([S_]*n);hc.attributes['position'].data.foreach_set('vector',P.ravel()) if 'position' in hc.attributes else hc.points.foreach_set('position',P.ravel());ra=hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT');ra.data.foreach_set('value',np.tile(rad*(1-taper*t),n));hc.materials.append(_hairmat(col,gray));o=link(bpy.data.objects.new('strands',hc));o.parent=H.rig;o.parent_type='BONE';o.parent_bone='head';bn=H.rig.data.bones['head'];o.matrix_parent_inverse=(bn.matrix_local@Matrix.Translation((0,bn.length,0))).inverted();H.strands=getattr(H,'strands',[])+[o];return o
+@functools.lru_cache(None)
+def beardpaint():
+    "the weight paint, 0..1 for every point of the base head (same for every person). Lips and the inside of the mouth are painted out"
+    V0,_,F,G=base();x,y,z=np.abs(V0[:,0]),V0[:,1],V0[:,2];a=np.degrees(np.arctan2(x,z-.55));st=lambda lo,hi,q:(lambda t:t*t*(3-2*t))(np.clip((q-lo)/(hi-lo),0,1))
+    top=np.interp(a,[0,14,20,30,45,62,76,90],[6.46,6.50,6.66,6.70,6.72,6.84,7.12,7.20]);bot=np.interp(a,[0,40,90],[6.10,6.16,6.42]);jaw=(1-st(-.03,.06,y-top))*st(-.02,.12,y-bot)*(1-st(84,94,a))
+    mou=st(6.70,6.75,y)*(1-st(6.875-.22*x.clip(.0,.4),6.93-.22*x.clip(.0,.4),y))*(1-st(.32,.40,x))*(z>1.15);side=(1-st(.05,.09,np.abs(x-.325)))*st(6.44,6.52,y)*(1-st(6.74,6.80,y))*(z>1.15);w=np.maximum(np.maximum(jaw,mou),side)
+    lip=np.zeros(len(V0))
+    for n in('upperlip-volume','lowerlip-volume','lowerlip-height'):
+        I,X=readt(D+f'/targets/mouth/mouth-{n}-incr.target.gz');m=np.linalg.norm(X,axis=1);np.maximum.at(lip,I,m/m.max())
+    w*=1-st(.10,.30,lip);w[(x<.24)&(y>6.47)&(y<6.725)]=0;w[(x<.34)&(y>6.40)&(y<6.80)&(z<1.36-1.0*x)]=0;w[(x>.70)&(y>6.75)]=0;return w
+def beard(H,col='#2a221c',gray=0,amount=.6,thick=0):
+    "grow a beard by weight paint: it is part of the skin, so it follows the jaw and lips. amount .3 shadow, .6 stubble, 1 full; thick = metres it stands off the face"
+    o=[o for o in H.objs if o.name.startswith('body')][0];w=beardpaint()[H.used];g=o.vertex_groups.new(name='beard');[g.add([int(i)],float(w[i]),'REPLACE') for i in np.where(w>.004)[0]];at=o.data.attributes.new('beard','FLOAT','POINT');at.data.foreach_set('value',w.astype(np.float32))
+    if thick:q=o.modifiers.new('beard','DISPLACE');q.vertex_group='beard';q.strength=thick;q.mid_level=0;o.modifiers.move(len(o.modifiers)-1,0)
+    m=o.data.materials[0];t=m.node_tree;L=t.links.new;b=[n for n in t.nodes if n.type=='BSDF_PRINCIPLED'][0];A=nd(t,'ShaderNodeAttribute',attribute_name='beard');tc=nd(t,'ShaderNodeTexCoord');mp=nd(t,'ShaderNodeMapping');mp.inputs['Scale'].default_value=(1,1,.30);L(tc.outputs['Object'],mp.inputs[0])
+    wv=nd(t,'ShaderNodeTexNoise');wv.inputs['Scale'].default_value=90;L(tc.outputs['Object'],wv.inputs['Vector']);ad=nd(t,'ShaderNodeVectorMath',operation='MULTIPLY_ADD');L(wv.outputs[1],ad.inputs[0]);ad.inputs[1].default_value=(.0035,.0035,.002);L(mp.outputs[0],ad.inputs[2])
+    v=nd(t,'ShaderNodeTexVoronoi');v.inputs['Scale'].default_value=1050 if not thick else 1700;L(ad.outputs[0],v.inputs['Vector']);M=lambda op,x,y,c=None:(lambda n:([L(q,n.inputs[i]) if hasattr(q,'links') else setattr(n.inputs[i],'default_value',q) for i,q in enumerate((x,y,c)) if q is not None],n.outputs[0])[1])(nd(t,'ShaderNodeMath',operation=op))
+    pn=nd(t,'ShaderNodeTexNoise');pn.inputs['Scale'].default_value=75;L(tc.outputs['Object'],pn.inputs['Vector']);W_=M('MULTIPLY',A.outputs['Fac'],M('MULTIPLY_ADD',pn.outputs[0],.7,.65));hair=nd(t,'ShaderNodeMapRange');hair.inputs[1].default_value=.52;hair.inputs[2].default_value=.22;L(v.outputs[0],hair.inputs[0]);cov=M('MINIMUM',M('MULTIPLY',W_,M('MULTIPLY_ADD',hair.outputs[0],amount*.75,amount*.35+max(0,amount-.7)*1.3)),1.0)
+    rp=nd(t,'ShaderNodeSeparateColor');L(v.outputs['Color'],rp.inputs[0]);gr=nd(t,'ShaderNodeMix',data_type='RGBA');gr.inputs[6].default_value=(*hx(col),1);gr.inputs[7].default_value=(.42,.41,.39,1);L(M('LESS_THAN',rp.outputs[0],gray),gr.inputs[0]);mx=nd(t,'ShaderNodeMix',data_type='RGBA');L(cov,mx.inputs[0]);L(b.inputs['Base Color'].links[0].from_socket,mx.inputs[6]);L(gr.outputs[2],mx.inputs[7]);L(mx.outputs[2],b.inputs['Base Color'])
+    bp=nd(t,'ShaderNodeBump');bp.inputs['Distance'].default_value=.0008+thick*.35;L(M('MULTIPLY',hair.outputs[0],cov),bp.inputs['Height']);L(b.inputs['Normal'].links[0].from_socket,bp.inputs['Normal']);L(bp.outputs[0],b.inputs['Normal']);H.beard=w;return H
 def hdri(name,strength=1,rot=0):
     w=bpy.context.scene.world;t=w.node_tree;b=[n for n in t.nodes if n.type=='BACKGROUND'][0];e=nd(t,'ShaderNodeTexEnvironment');e.image=bpy.data.images.load(f'{AS}/hdri/{name}.hdr');c=nd(t,'ShaderNodeTexCoord');m=nd(t,'ShaderNodeMapping');m.inputs['Rotation'].default_value=(0,0,rot);t.links.new(c.outputs['Generated'],m.inputs[0]);t.links.new(m.outputs[0],e.inputs[0]);t.links.new(e.outputs[0],b.inputs[0]);b.inputs[1].default_value=strength
