@@ -127,9 +127,9 @@ def edge(M,on=1):
     f=lying(fossil(1.1),(-1.25,-2.55,M.h(-1.2,-2.5)),.9,.29);d=np.hypot((M.X+1.15)*.9,M.Y+2.35);M.pit=d;return f
 @shot('c04','c3',fps=8)
 def c04(T):
-    marssky((1.0,.45));M=Mars(rocks=160,fine=5);h0=M.h;R=Rover(M.h);f=edge(M);b=M.base.copy();mv=dolly((-3.7,-3.4,.75),(-3.2,-3.3,.62),(-1.1,-1.6,.25),(-1.15,-2.0,.12),lens=38);P=dust('#c39470',7);K=[inst(M.kinds[i%5],(0,0,-50),i,.03+.02*(i%4)) for i in range(14)]
+    marssky((1.0,.45));M=Mars(rocks=160,fine=5);h0=M.h;R=Rover(M.h);f=edge(M);b=M.base.copy();mv=dolly((-3.7,-3.4,.75),(-3.2,-3.3,.62),(-1.1,-1.6,.25),(-1.15,-2.0,.12),lens=38);P=dust('#c39470',7,thick=.2);K=[inst(M.kinds[i%5],(0,0,-50),i,.010+.006*(i%4)) for i in range(14)]
     def up(t,T):
-        k=ss(1.5,2.5,t);M.base=b-.27*k*np.exp(-(M.pit/.62)**4);M.Z=np.minimum(M.Z,M.base+.02);R.g=lambda x,y:h0(x,y)-.27*k*math.exp(-(math.hypot((x+1.15)*.9,y+2.35)/.62)**4);drive(R,M,min(t,2.7),-.45+.25,.30,lambda s:0);P([(V((-1.2+.25*S(i*2),-2.2+.3*C(i*2),.05)),(t-1.6-.12*i)/2.2,.7) for i in range(7)])
+        k=ss(1.5,2.5,t);M.base=b-.22*k*np.exp(-(M.pit/.84)**4);M.Z=np.minimum(M.Z,M.base+.02);R.g=lambda x,y:h0(x,y)-.22*k*math.exp(-(math.hypot((x+1.15)*.9,y+2.35)/.84)**4);drive(R,M,min(t,2.7),-.45+.25,.30,lambda s:0);P([(V((-1.2+.25*S(i*2),-2.2+.3*C(i*2),.05)),(t-1.6-.12*i)/2.2,.7) for i in range(7)])
         for i,o in enumerate(K):u=np.clip((t-1.55-.04*i)/.8,0,1);x=-1.15+.75*S(i*1.9)*(1-.45*u);y=-2.35+.72*C(i*1.9)*(1-.45*u);o.location=(x,y,h0(x,y)-.17*u*(1 if u<1 else 1)+.0) if t>1.5 else (0,0,-50);o.rotation_euler=(u*3,u*2+i,i)
         mv(t/T,t)
     up.stateful=True;return up
@@ -258,7 +258,7 @@ def e06(T):
     return up
 @shot('e07','e4+3.0')
 def e07(T):
-    starworld();E,o,c=earth(10,(-7,6,-4),(1,-.5,.2),rot=.8);m=sphere(1.4,planetm('moon',['#4a4a4c','#7a7a7c','#9a9896','#5a5a5c'],sc=2.4,turb=.2,stretch=1),(5.2,-3,2.6));s=glb('666833e1',.10,loc=(-.6,-11,.55));s.rotation_euler=(.1,.1,-1.2);l=point((0,0,0),0);mv=dolly((-.2,-13.6,.9),(.1,-13.3,.95),(1.2,-3,1.2),lens=32)
+    starworld();E,o,c=earth(10,(-7,6,-4),(1,-.5,.2),rot=.8);m=sphere(1.4,planetm('moon',['#4a4a4c','#7a7a7c','#9a9896','#5a5a5c'],sc=2.4,turb=.2,stretch=1),(5.2,-3,2.6));m.visible_shadow=False;s=glb('666833e1',.10,loc=(-.6,-11,.55));s.rotation_euler=(.1,.1,-1.2);l=point((0,0,0),0);mv=dolly((-.2,-13.6,.9),(.1,-13.3,.95),(1.2,-3,1.2),lens=32)
     def up(t,T):s.location=(-.7+t*.05,-11+t*.05,.55+t*.02);mv(t/T,t)
     return up
 @shot('e08','e4a-.3')

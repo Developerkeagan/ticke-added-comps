@@ -67,7 +67,7 @@ class Rover:
         for sd in(1,-1):
             for i in range(3):
                 q=v[(sx==sd)&(idx==i)];c=(q.min(0)+q.max(0))/2;o=link(w.copy());o.data=w.data.copy();keep=set(np.where((sx==sd)&(idx==i))[0].tolist());bm=bmesh.new();bm.from_mesh(o.data);bm.verts.ensure_lookup_table();bmesh.ops.delete(bm,geom=[x for x in bm.verts if x.index not in keep],context='VERTS');bm.to_mesh(o.data);bm.free();o.data.transform(Matrix.Translation(-V(c)));e=link(bpy.data.objects.new('we',None));o.parent=e;s.w.append((e,o,sd,V(c)))
-        bpy.data.objects.remove(w);s.sus=sus;sus.parent=s.root;x=np.zeros(len(sus.data.vertices)*3);sus.data.vertices.foreach_get('co',x);s.sx=x.reshape(-1,3);s.k=1-ss(.45,.85,s.sx[:,2]);s.fur_=[0]*6
+        bpy.data.objects.remove(w);s.sus=sus;sus.parent=s.root;x=np.zeros(len(sus.data.vertices)*3);sus.data.vertices.foreach_get('co',x);s.sx=x.reshape(-1,3);s.k=1-ss(.80,1.15,s.sx[:,2]);s.fur_=[0]*6
         for m in {m for o in [sus]+list(R.values())+[q[1] for q in s.w] for m in o.data.materials if m}:s.dusty(m)
     def dusty(s,m):
         "a film of red dust on everything that faces up, thicker low down"

@@ -32,7 +32,7 @@ bed("wind_howl",0,at("a02"),g=-30);x("gong_ff",.1,-10,dur=5,fo=3);[x("thud",t,-1
 x("whoosh1",at("a02",-.5),-18,dur=1.6,fo=.6);x("timp_e3",at("a02"),-12,dur=4,fo=2);bed("wind_soft",at("a03"),at("b01"),g=-24);x("sandsteps",at("a03",.6),-28,dur=3,lo=2500);x("elec2",at("a03",2.6),-30,dur=2.4,fi=1,fo=.8,hi=400)
 bed("wind_howl",at("b01"),at("b02"),g=-24);bed("wind_deep",at("b03"),at("b04"),g=-26);bed("industfan",at("b02"),at("b06"),g=-34,lo=700)
 [x("expl_far",at("b04",.35+.55*i),-19,lo=900) for i in range(5)]
-x("gate_heavy",at("b06",.1),-10,dur=3.2,fo=1);x("stones",at("b06",.2),-20,dur=2.6);x("steps_gravel",at("b07",.2),-20,dur=3.6);x("gate_heavy",at("b07",3.6),-10,dur=3.4,fo=1.4,rate=.9);x("stones",at("b07",3.8),-21,start=5,dur=2.6);x("thud",at("b07",6.3),-8,wet=.6,lo=700)
+x("gate_heavy",at("b06",.1),-10,dur=3.2,fo=1);x("stones",at("b06",.2),-20,dur=2.6);x("steps_gravel",at("b07",.1),-20,dur=2.4);x("gate_heavy",at("b07",1.5),-10,dur=3.4,fo=1.4,rate=.9);x("stones",at("b07",1.7),-21,start=5,dur=2.6);x("thud",at("b07",3.25),-8,wet=.6,lo=700)
 [x("shutter",at("b08",.4+.5*i),-20,start=1.0*i,dur=.35) for i in range(5)];bed("wind_howl",at("b07"),at("b08"),g=-28);bed("wind_howl",at("b09"),at("c01"),g=-25,start=8);x("stones",at("b11",.5),-30,start=9,dur=3,lo=1500)
 # ---- the rover
 bed("wind_howl",at("c01"),at("d01"),g=-27,start=3);bed("industfan",at("c01"),at("c04",.8),g=-27,rate=1.35,lo=1800);bed("grind",at("c01"),at("c04",.8),g=-32,lo=1200);bed("sandsteps",at("c02"),at("c03"),g=-22);bed("sandsteps",at("c03"),at("c04"),g=-27)
