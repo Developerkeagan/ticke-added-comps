@@ -7,9 +7,10 @@ def tex(t,f,scale,co,data=True,blend=.35):
     n=nd(t,'ShaderNodeTexImage');n.image=bpy.data.images.load(f,check_existing=True);n.projection='BOX';n.projection_blend=blend
     if data:n.image.colorspace_settings.name='Non-Color'
     m=nd(t,'ShaderNodeMapping');m.inputs['Scale'].default_value=(scale,)*3;t.links.new(co,m.inputs[0]);t.links.new(m.outputs[0],n.inputs[0]);return n.outputs[0]
-def haze(m,col='#cfa27c',near=25,far=420,amt=.92):
+HAZE=dict(c='#cfa27c',e=.75)
+def haze(m,col=None,near=25,far=420,amt=.92):
     "dust in the air: things fade to sky colour with distance (cheap, no volume)"
-    t=m.node_tree;o=[n for n in t.nodes if n.type=='OUTPUT_MATERIAL'][0];s=o.inputs[0].links[0].from_socket;c=nd(t,'ShaderNodeCameraData');r=nd(t,'ShaderNodeMapRange');r.interpolation_type='SMOOTHERSTEP';r.inputs[1].default_value=near-far*.6;r.inputs[2].default_value=far;r.inputs[4].default_value=amt;t.links.new(c.outputs['View Distance'],r.inputs[0]);e=nd(t,'ShaderNodeEmission');e.inputs[0].default_value=(*hx(col),1);e.inputs[1].default_value=.75;x=nd(t,'ShaderNodeMixShader');lp=nd(t,'ShaderNodeLightPath');q=nd(t,'ShaderNodeMath',operation='MULTIPLY');t.links.new(r.outputs[0],q.inputs[0]);t.links.new(lp.outputs['Is Camera Ray'],q.inputs[1]);t.links.new(q.outputs[0],x.inputs[0]);t.links.new(s,x.inputs[1]);t.links.new(e.outputs[0],x.inputs[2]);t.links.new(x.outputs[0],o.inputs[0]);return m
+    t=m.node_tree;o=[n for n in t.nodes if n.type=='OUTPUT_MATERIAL'][0];s=o.inputs[0].links[0].from_socket;c=nd(t,'ShaderNodeCameraData');r=nd(t,'ShaderNodeMapRange');r.interpolation_type='SMOOTHERSTEP';r.inputs[1].default_value=near-far*.6;r.inputs[2].default_value=far;r.inputs[4].default_value=amt;t.links.new(c.outputs['View Distance'],r.inputs[0]);e=nd(t,'ShaderNodeEmission');e.inputs[0].default_value=(*hx(col or HAZE['c']),1);e.inputs[1].default_value=HAZE['e'];x=nd(t,'ShaderNodeMixShader');lp=nd(t,'ShaderNodeLightPath');q=nd(t,'ShaderNodeMath',operation='MULTIPLY');t.links.new(r.outputs[0],q.inputs[0]);t.links.new(lp.outputs['Is Camera Ray'],q.inputs[1]);t.links.new(q.outputs[0],x.inputs[0]);t.links.new(s,x.inputs[1]);t.links.new(e.outputs[0],x.inputs[2]);t.links.new(x.outputs[0],o.inputs[0]);return m
 def rockmat(name,a='rock_face_03',tint='#d9a688',scale=.35,sat=.42,val=1.5,sand='#b07a58',hz=True,attr='wp',dusty=.55):
     m,t,b=shader(name);L=t.links.new;co=nd(t,'ShaderNodeAttribute');co.attribute_name=attr;P=co.outputs['Vector'];c=tex(t,PH+a+'/diffuse.jpg',scale,P,False);h=nd(t,'ShaderNodeHueSaturation');h.inputs['Saturation'].default_value=sat;h.inputs['Value'].default_value=val*1.5;L(c,h.inputs['Color']);mx=nd(t,'ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY');mx.inputs[0].default_value=1;L(h.outputs[0],mx.inputs[6]);mx.inputs[7].default_value=(*hx(tint),1)
     n=nd(t,'ShaderNodeTexNoise');n.inputs['Scale'].default_value=.6;n.inputs['Detail'].default_value=8;L(P,n.inputs['Vector']);g=nd(t,'ShaderNodeNewGeometry');sp=nd(t,'ShaderNodeSeparateXYZ');L(g.outputs['Normal'],sp.inputs[0]);ad=nd(t,'ShaderNodeMath',operation='MULTIPLY_ADD');L(n.outputs[0],ad.inputs[0]);ad.inputs[1].default_value=.8;L(sp.outputs[2],ad.inputs[2]);r=nd(t,'ShaderNodeMapRange');r.inputs[1].default_value=.75;r.inputs[2].default_value=1.15;r.inputs[4].default_value=dusty;L(ad.outputs[0],r.inputs[0]);m2=nd(t,'ShaderNodeMix',data_type='RGBA');L(r.outputs[0],m2.inputs[0]);L(mx.outputs[2],m2.inputs[6]);m2.inputs[7].default_value=(*hx(sand),1);L(m2.outputs[2],b.inputs['Base Color'])
@@ -132,7 +133,7 @@ class Cliff:
         "behind it: a smooth lit throat running into the mountain"
         x,y,z=s.x,s.m.cliff+1.5,s.gz;W=pbr('oorinwall','#1a1f30',.28,.75,.3,'#7088b0',coat=.4,scale=3,bump=.05);s.lit=[]
         def ring(yy,k):return [(x+k*1.9*math.copysign(abs(C(a))**.7,C(a)),yy,z+k*(2.25*math.copysign(abs(S(a))**.85,S(a)) if S(a)>0 else 0)+k*2.0*(S(a)>=0)-.05) for a in np.linspace(0,PI,25)]+[(x-k*1.9,yy,z-.05),(x+k*1.9,yy,z-.05)]
-        ys=np.arange(0,16,.25);t=loft([ring(y+d,1-.10*(i%6==0)-.04*(i%6==1)) for i,d in enumerate(ys)],'#1a1f30',W,cap=False);box(3.8,16,.1,'#1a1f30',(x,y+8,z-.03),m=W,bev=0);box(4.4,.2,5.4,'#1a1f30',(x,y+15.8,z+2.4),m=W,bev=0)
+        ys=np.arange(0,16,.25);t=loft([ring(y+d,1-.10*(i%6==0)-.04*(i%6==1)) for i,d in enumerate(ys)],'#1a1f30',W,cap=False);loft([ring(y+.06,.95),ring(y+.14,1.45)],'#1a1f30',W,cap=False);box(3.8,16,.1,'#1a1f30',(x,y+8,z-.03),m=W,bev=0);box(4.4,.2,5.4,'#1a1f30',(x,y+15.8,z+2.4),m=W,bev=0)
         for k in range(8):
             m=mat('ol%d'%k,'#9fd8ff',emit='#7fc8ff',es=0);s.lit.append(m);tube([V(p) for p in ring(y+.9+k*1.5+.35,.955)[:25]],.022,6,'#8fd8ff',m)
         s.light=[point((x,y+2.0+3.6*k,z+3.3),0,'#9fd0ff',.35) for k in range(4)]
@@ -143,6 +144,13 @@ class Cliff:
         for i,m in enumerate(s.lit):[setattr(n.inputs['Emission Strength'],'default_value',14*float(ss(.25+.05*i,.65+.05*i,t))) for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED']
         for l in s.light:l.data.energy=260*float(ss(.2,.8,t))
 def ss(a,b,x):t=np.clip((np.asarray(x,float)-a)/(b-a),0,1);return t*t*(3-2*t)
+def night(st=1.0,seed=5,rot=2.2,tint=(.55,.50,.48),rocks_=160,ridge=True,sand=.6):
+    "open country on Earth at night, real sky, real ground"
+    HAZE.update(c='#0a1226',e=.55);import sets;sets.starworld(1.1*st,'#22345e',1.0);l=bpy.data.lights.new('moon','SUN');l.energy=.55*st;l.angle=.01;l.color=hx('#9db8ff');lo=link(bpy.data.objects.new('moon',l));lo.rotation_euler=V((-.6,-.5,.6)).to_track_quat('Z','Y').to_euler();M=Mars(seed=seed,rocks=rocks_,clear=1.6,ridge=ridge);HAZE.update(c='#cfa27c',e=.75)
+    for m in list(M.o.data.materials)+[x for q in M.kinds for x in q.data.materials]:
+        for b in [n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED']:
+            i=b.inputs['Base Color'];s=i.links[0].from_socket;h=nd(m.node_tree,'ShaderNodeHueSaturation');h.inputs['Saturation'].default_value=.32;h.inputs['Value'].default_value=sand;m.node_tree.links.new(s,h.inputs['Color']);m.node_tree.links.new(h.outputs[0],i)
+    return M
 def marssky(sun=(.9,.25),energy=4.2,top='#9a8272',low='#dfb491',st=1.0):
     "butterscotch sky, small pale sun. sun=(azimuth,elevation) in radians"
     w=bpy.data.worlds.new('mars');bpy.context.scene.world=w;w.use_nodes=True;t=w.node_tree;b=[n for n in t.nodes if n.type=='BACKGROUND'][0];g=nd(t,'ShaderNodeTexCoord');s_=nd(t,'ShaderNodeSeparateXYZ');t.links.new(g.outputs['Generated'],s_.inputs[0]);r=nd(t,'ShaderNodeValToRGB');t.links.new(s_.outputs[2],r.inputs[0]);r.color_ramp.elements[0].position=0;r.color_ramp.elements[0].color=(*hx(low),1);r.color_ramp.elements[1].position=.55;r.color_ramp.elements[1].color=(*hx(top),1);t.links.new(r.outputs[0],b.inputs[0]);b.inputs[1].default_value=st
