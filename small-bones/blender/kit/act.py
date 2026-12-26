@@ -11,7 +11,7 @@ class Player:
     def __call__(s,t,talk=0,look=None,nod=0,**f):
         H=s.H;drive(H,s.c,max(0,t)*s.sp,yaw=s.yaw,at=s.at,walk=s.walk,loop=s.loop,start=s.st,stance=s.stance)
         if look is not None:s.gaze(look,nod)
-        p=s.p;N=lambda a,b:noise.noise(V((t*a,p,b)));q=dict(s.b);q.update(f);c=(t+p)%3.7;q['eyeBlink']=max(q.get('eyeBlink',0),max(0,1-abs(c-.2)/.11),max(0,1-abs((t*.61+p)%5.3-.2)/.10))
+        p=s.p;N=lambda a,b:noise.noise(V((t*a,p,b)));q=dict(s.b);q.update(f);c=(t+p)%3.7;q['eyeBlink']=max(q.get('eyeBlink',0),max(0,1-abs(c-.2)/.11),max(0,1-abs((t*.61+p)%5.3-.2)/.10))*(not q.pop('noblink',0))
         e=.35*N(.8,5);q['eyeLookOutLeft']=q['eyeLookInRight']=max(0,e);q['eyeLookOutRight']=q['eyeLookInLeft']=max(0,-e);q['browInnerUp']=q.get('browInnerUp',0)+.12*max(0,N(.6,7));q['noseSneer']=q.get('noseSneer',0)+.05*abs(N(.5,3))
         if talk:j=min(1,abs(N(4.6,1))*1.7+.22*max(0,math.sin(t*15+p)));q['jawOpen']=q.get('jawOpen',0)+.42*j*talk;q['mouthFunnel']=.55*max(0,N(3.9,2))*talk;q['mouthStretch']=.5*max(0,-N(3.9,2))*talk;q['mouthUpperUp']=.25*abs(N(4.2,9))*talk;q['browOuterUp']=.3*max(0,N(1.4,11))*talk
         else:q['mouthPress']=q.get('mouthPress',0)+.12*max(0,N(.4,8))

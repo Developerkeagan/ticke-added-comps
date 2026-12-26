@@ -201,17 +201,18 @@ def human(gender=1,age=.6,muscle=.5,weight=.5,height=.5,prop=.65,race=None,skin_
                 if np.abs(dl).max()<1e-5:continue
                 k=o.shape_key_add(name=n,from_mix=False);k.value=0;k.data.foreach_set('co',b0+dl.ravel())
         H.objs.append(o);return o
-    def add(n,m,kind='',push=0,sb_=0,solid=0):
+    def add(n,m,kind='',push=0,sb_=0,solid=0,smooth=0):
         p=find(n);h=mhclo(p);co=fit(h,V_);v,u,f,t=objf(os.path.join(h['dir'],h['obj_file']));K=None
         if face and co[:,1].max()>V_[G['body'],1].max()-4.2:K={k:cv((Z[h['i']]*h['w'][...,None]).sum(1)) for k,Z in FT.items()}
         o=mk(n,cv(co-off),f,u,t,m(p,h) if callable(m) else m);A=(WA[h['i']]*np.abs(h['w'])[...,None]).sum(1);bind(o,A,K);hide.update(h['del']);
+        if smooth:q=o.modifiers.new('sm','SMOOTH');q.factor=.5;q.iterations=smooth
         if push:q=o.modifiers.new('p','DISPLACE');q.strength=push;q.mid_level=0
         if solid:q=o.modifiers.new('s','SOLIDIFY');q.thickness=solid;q.offset=-1
         if sb_:q=o.modifiers.new('sub','SUBSURF');q.levels=q.render_levels=sb_
         return o
     mf=lambda **k:(lambda p,h:clothmat(os.path.join(h['dir'],h['material']),os.path.basename(h['dir']),**k))
     for w in wear:
-        w=(w,{}) if isinstance(w,str) else w;k=dict(w[1]);a={q:k.pop(q) for q in('push','sb_','solid') if q in k};add(w[0],mf(**k),**a)['worn']=1
+        w=(w,{}) if isinstance(w,str) else w;k=dict(w[1]);a={q:k.pop(q) for q in('push','sb_','solid','smooth') if q in k};add(w[0],mf(**k),**a)['worn']=1
     # eyes: textured ball under a wet clear shell
     em,et,eb=shader('eye');im=nd(et,'ShaderNodeTexImage');im.image=tex(f'{X_}/makehuman_system_assets/eyes/materials/{eye}_eye.png');eh=nd(et,'ShaderNodeHueSaturation');eh.inputs['Hue'].default_value=.525 if eye=='brown' else .5;eh.inputs['Saturation'].default_value=.62 if eye=='brown' else .9;et.links.new(im.outputs[0],eh.inputs['Color']);et.links.new(eh.outputs[0],eb.inputs['Base Color']);eb.inputs['Roughness'].default_value=.08;eb.inputs['Coat Weight'].default_value=1;eb.inputs['Coat Roughness'].default_value=.02;eb.inputs['Subsurface Weight'].default_value=0;eb.inputs['Subsurface Scale'].default_value=.004;add('low-poly',eyef() if eyef else em,sb_=1)
     if hair:h=(hair,{}) if isinstance(hair,str) else hair;k=dict(h[1]);a={q:k.pop(q) for q in('push',) if q in k};add(h[0],mf(kind='hair',tint=haircol,**k),**a)
