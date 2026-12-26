@@ -82,13 +82,14 @@ class Helmet:
     def __init__(s,H,k=1):
         s.H=H;b=H.rig.data.bones['head'];s.rest=b.matrix_local.inverted();c=V((0,b.head_local.y-.035*k,b.head_local.z+.052*k));s.c=c;K=pbr('hshell','#3c4238',.38,.7,.55,'#a8a89a',scale=9,bump=.2);R=pbr('hrim','#a84a12',.45,.35,.12,'#c89868',scale=9);r=.158*k;O=[]
         o=sphere(r,K,(0,0,0),256,'hshell');bm=bmesh.new();bm.from_mesh(o.data);w=lambda p:(p.y<-.02*k and (p.x/(.131*k))**2+((p.z-.006*k)/(.123*k))**2<1) or p.z<-.125*k;bmesh.ops.delete(bm,geom=[v for v in bm.verts if w(v.co)],context='VERTS');bm.to_mesh(o.data);bm.free();q=o.modifiers.new('s','SOLIDIFY');q.thickness=.011;q.offset=1;O.append(o)
-        A=np.linspace(0,2*PI,65);f=lambda a,g=1:V((.131*k*g*C(a),0,.006*k+.123*k*g*S(a)));P=[]
+        Q=clothm('hliner','#b8a890');o=sphere(r*.972,Q,(0,0,0),96,'hliner');bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.y<.012*k or v.co.z<-.11*k],context='VERTS');bm.to_mesh(o.data);bm.free();O.append(o)
+        A=np.linspace(0,2*PI,129);f=lambda a,g=1:V((.131*k*g*C(a),0,.006*k+.123*k*g*S(a)));P=[]
         for a in A:p=f(a);p.y=-math.sqrt(max(1e-6,r*r-p.x**2-p.z**2))-.002;P.append(tuple(p))
-        O.append(tube(P,.0145,12,'#fff',R))
-        O.append(tube([(.112*k*C(a),.02*k+.118*k*S(a),-.128*k) for a in A],.017,12,'#fff',R));O.append(tube([(.118*k*C(a),.02*k+.124*k*S(a),-.152*k) for a in A],.013,12,'#fff',K))
-        for x in(-1,1):O.append(cyl((x*r*.98,0,0),(x*(r+.030*k),0,0),.040*k,.034*k,32,'#444',R))
+        O.append(tube(P,.0145,28,'#fff',R))
+        O.append(tube([(.112*k*C(a),.02*k+.118*k*S(a),-.128*k) for a in A],.017,24,'#fff',R));O.append(tube([(.118*k*C(a),.02*k+.124*k*S(a),-.152*k) for a in A],.013,24,'#fff',K))
+        for x in(-1,1):O.append(cyl((x*r*.98,0,0),(x*(r+.030*k),0,0),.040*k,.034*k,64,'#444',R))
         s.L=[]
-        for x,col in((-1,'#ffe6c4'),(1,'#a8d4ff')):l=area((x*.085*k,-.130*k,.075*k),(0,-.05*k,-.01*k),.06,15 if x<0 else 8,col);s.L.append(l);O.append(l)
+        for x,col in((-1,'#ffe6c4'),(1,'#a8d4ff')):l=area((x*.085*k,-.130*k,.075*k),(0,-.05*k,-.01*k),.07,42 if x<0 else 24,col);s.L.append(l);O.append(l)
         s.O=[(o,o.matrix_world.copy() if o.type=='LIGHT' else Matrix(o.matrix_basis)) for o in O]
     def __call__(s):
         s.H.PM={};M=Matrix.Translation(s.H.rig.location)@s.H.rig.rotation_euler.to_matrix().to_4x4()@s.H._pm('head')@s.rest@Matrix.Translation(s.c)

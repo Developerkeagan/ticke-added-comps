@@ -35,7 +35,7 @@ def gate(n=4,open_=1,light=1):
 def floor_():
     "the middle of the hall, every race on the tiers"
     starworld(.5);H=hall(5);A_=audience(H,FL,60,3,(0,4));area((-6,-5,7),(0,0,1),3,900,'#ffd8b0');area((6,3,7),(0,0,1),3,900,'#a8c8ff');return H,A_
-@shot('a01','start',K,3)
+@shot('a01','start',K,5)
 def a01(T):
     "I told you a lie: he looks straight at us"
     starworld(.5);H=hall(5);D=suited('tunde');z=D.h;P=Player(D,'137_28',(0,-3,0),0,3,1,walk=False,mouthPress=.2);h=Helmet(D);key(z,0,-3,.8);mv=dolly((.22,-4.02,z-.06),(.12,-3.86,z-.07),(0,-3.0,z-.105),lens=46,focus=(0,-3.1,z-.07),f=5)
@@ -77,19 +77,19 @@ def a07(T):
     H,A_=floor_();R=Ranks(4,4,.6,start=2.2,odd=(1,3),dy=1.5);mv=dolly((5.6,-.6,.95),(5.4,1.0,.95),(1.6,-1.2,.85),(1.6,.6,.85),lens=34)
     def up(t,T):R(t);A_(t,.3);mv(t/T,t)
     return up
-@shot('a08','a05-.3',K,3)
+@shot('a08','a05-.3',K,5)
 def a08(T):
     "My name is Tunde Bello"
     starworld(.5);H=hall(5);A_=audience(H,FL,44,3,(0,3));D=suited('tunde');z=D.h;P=Player(D,'77_02',(0,-2,0),0,1,1,walk=False,browInnerUp=.4);h=Helmet(D,1.10);key(z,0,-2,.7);mv=dolly((-1.5,-4.1,z+.12),(-.62,-3.35,z-.02),(0,-2,z-.16),lens=38)
     def up(t,T):P(t,look=(.6*math.sin(t*.9),-6,z+.2),mouthPress=.3*ss(2,3,t));h();A_(t,.3);mv(t/T,t)
     return up
-@shot('a09','a05+3.9',K,3)
+@shot('a09','a05+3.9',K,5)
 def a09(T):
     "inside the helmet, trying not to be sick"
     starworld(.5);H=hall(5);A_=audience(H,FL,44,3,(0,3));D=suited('tunde');z=D.h;P=Player(D,'77_02',(0,-2,0),0,3,1,walk=False);h=Helmet(D,1.10);key(z,0,-2,.6);mv=dolly((.34,-2.98,z-.07),(.22,-2.86,z-.08),(0,-2,z-.115),lens=46)
     def up(t,T):k=max(0,math.sin((t-.5)*2.1))*ss(.2,.8,t);P(t,look=(0,-6,z-.35+.3*k),cheekPuff=.75*k,mouthPress=.55*k,mouthFrown=.35,browInnerUp=.7,eyeSquint=.45*k,eyeWide=.25*(1-k),noseSneer=.3*k);h();A_(t,.3);mv(t/T,t)
     return up
-@shot('a10','a06-.3',K,3)
+@shot('a10','a06-.3',K,5)
 def a10(T):
     "they weren't soldiers"
     starworld(.5);H=hall(5);A_=audience(H,FL,44,3,(0,3));Q=[]
@@ -130,7 +130,7 @@ def a15(T):
     H,g=gate(5);R=Ranks(14,9,-1.6,start=1,dy=1.25,dx=1.2);R(0);A_=audience(H,FL,50,5);mv=dolly((-5.2,-1.2,1.7),(-3.4,-3.4,1.9),(1.5,-9.5,1.3),lens=26)
     def up(t,T):A_(t,.3);mv(t/T,t)
     return up
-@shot('a16','a09+6.2',K,3)
+@shot('a16','a09+6.2',K,5)
 def a16(T):
     "you had to stand there and listen"
     starworld(.5);H=hall(5);A_=audience(H,FL,44,3,(0,3));Q=[]

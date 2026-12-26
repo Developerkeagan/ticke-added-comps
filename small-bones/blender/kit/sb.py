@@ -82,6 +82,7 @@ def loft(rings,col='#888888',m=None,cap=True,close=True,jit=.05,name='loft',bev=
     if cap:
         f.append(tuple(range(n))[::-1]);c.append(col(0,0) if callable(col) else col);f.append(tuple((len(rings)-1)*n+j for j in range(n)));c.append(col(len(rings)-2,0) if callable(col) else col)
     keep=[i for i,q in enumerate(c) if q is not None];f=[f[i] for i in keep];c=[c[i] for i in keep];o=obj(name,v,f,m or mat(),c,jit)
+    if len(rings[0])>=8:o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons));o.data.set_sharp_from_angle(angle=.72)   # round things look round, edges stay crisp
     bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(o.data);bm.free()
     if bev:bevel(o,bev)
     return o
