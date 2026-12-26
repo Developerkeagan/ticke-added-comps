@@ -186,9 +186,14 @@ def hall(n=6,R0=9,dr=3.0,dz=1.35,seg=64):
     ringw=[[(R*C(a),R*S(a),z) for a in A] for z in(-1,zt+3.4)];obj('wall',ringw[0]+ringw[1],[(k,k+1,seg+k+1,seg+k) for k in range(seg-1)],S_,None,0)
     area((0,0,zt+17),(0,0,0),9,15000,'#dce8ff');[area((26*C(a),26*S(a),zt+9),(0,0,2),5,9000,c) for a,c in((.6,'#ffc890'),(2.5,'#8fc4ff'),(4.2,'#ffd8a8'))];return dict(R0=R0,dr=dr,dz=dz,n=n,gap=gap)
 SZ={'e951d392':1.7,'b458af2e':1.7,'464baec8':1.4,'35731363':1.6,'01323e4b':2.0,'7076e13f':2.6,'bf6525e0':1.6,'40280435':2.2,'a812fc8b':2.4,'3edb23ec':2.2,'9a49e336':2.3,'29d68824':2.0}
+def capw(p,w):
+    "no body wider than w"
+    P=points([p]);d=P.max(0)-P.min(0);k=min(1,w/max(d[0],d[1]*.8))
+    if k<1:p.data.transform(Matrix.Scale(k,4))
+    return p
 def audience(H,ids=FL,n=70,seed=3,tiers=None,extra=()):
     "fill the tiers with every species; returns update(t)"
-    P=[(proto(k,SZ.get(k,2.1),frame=12),k) for k in ids];[park(p) for p,_ in P];P+=[(p,'x') for p in extra];g=np.random.default_rng(seed);A=[];D=[]
+    P=[(capw(proto(k,SZ.get(k,2.1),frame=12),2.2),k) for k in ids];[park(p) for p,_ in P];P+=[(p,'x') for p in extra];g=np.random.default_rng(seed);A=[];D=[]
     for i in range(n):
         p,k=P[i%len(P)];ti=int(g.integers(*(tiers or (0,H['n']))));r=H['R0']+ti*H['dr']+1.4;a=g.uniform(-PI/2+H['gap']+.1,1.5*PI-H['gap']-.1)
         for _ in range(30):

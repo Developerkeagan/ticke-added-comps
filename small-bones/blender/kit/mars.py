@@ -133,7 +133,7 @@ class Cliff:
         "behind it: a smooth lit throat running into the mountain"
         x,y,z=s.x,s.m.cliff+1.5,s.gz;W=pbr('oorinwall','#1a1f30',.28,.75,.3,'#7088b0',coat=.4,scale=3,bump=.05);s.lit=[]
         def ring(yy,k):return [(x+k*1.9*math.copysign(abs(C(a))**.7,C(a)),yy,z+k*(2.25*math.copysign(abs(S(a))**.85,S(a)) if S(a)>0 else 0)+k*2.0*(S(a)>=0)-.05) for a in np.linspace(0,PI,25)]+[(x-k*1.9,yy,z-.05),(x+k*1.9,yy,z-.05)]
-        ys=np.arange(0,16,.25);t=loft([ring(y+d,1-.10*(i%6==0)-.04*(i%6==1)) for i,d in enumerate(ys)],'#1a1f30',W,cap=False);loft([ring(y+.06,.95),ring(y+.14,1.45)],'#1a1f30',W,cap=False);box(3.8,16,.1,'#1a1f30',(x,y+8,z-.03),m=W,bev=0);box(4.4,.2,5.4,'#1a1f30',(x,y+15.8,z+2.4),m=W,bev=0)
+        ys=np.arange(0,16,.25);t=loft([ring(y+d,1-.10*(i%6==0)-.04*(i%6==1)) for i,d in enumerate(ys)],'#1a1f30',W,cap=False);loft([ring(y+.06,.95),ring(y+1.0,1.28)],'#1a1f30',W,cap=False);box(3.8,16,.1,'#1a1f30',(x,y+8,z-.03),m=W,bev=0);box(4.4,.2,5.4,'#1a1f30',(x,y+15.8,z+2.4),m=W,bev=0)
         for k in range(8):
             m=mat('ol%d'%k,'#9fd8ff',emit='#7fc8ff',es=0);s.lit.append(m);tube([V(p) for p in ring(y+.9+k*1.5+.35,.955)[:25]],.022,6,'#8fd8ff',m)
         s.light=[point((x,y+2.0+3.6*k,z+3.3),0,'#9fd0ff',.35) for k in range(4)]

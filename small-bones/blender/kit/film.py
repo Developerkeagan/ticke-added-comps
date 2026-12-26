@@ -3,7 +3,7 @@ python film.py <episode shots.py> <shot> [still u | bench]    Finished frames ar
 from mars import *
 import time,json,sys
 OUT=os.environ.get('SB_OUT','out');W_,H_=1280,720;SHOTS={}
-def shot(name,at,fps=8,spp=8,exp=0,bloom=.12,**k):
+def shot(name,at,fps=4,spp=5,exp=0,bloom=.12,**k):
     def d(f):SHOTS[name]=dict(f=f,name=name,at=at,fps=fps,spp=spp,exp=exp,bloom=bloom,**k);return f
     return d
 def setup(spp,exp=0,w=W_,h=H_,threads=1):
