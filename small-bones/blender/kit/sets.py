@@ -101,29 +101,55 @@ def rocks(n,spread,s=(.1,1),seed=1,kind='namaqualand_boulder_05',tint='#8a8078')
     for i in range(n):O.append((inst(p,tuple(g.normal(0,1,3)*spread),tuple(g.uniform(0,6,3)),float(g.uniform(*s)**1.5)),V(g.normal(0,1,3)*.3)))
     return O
 class Booms:
-    "explosions: hot core, torn fire shell, sparks. fire(t,loc,r) schedules one"
+    "explosions: a cluster of soft billows that flash white, burn orange, cool to dark smoke, plus sparks. fire(t,loc,r) schedules one"
+    N=30
     def __init__(s,seed=1):
-        s.L=[];s.g=np.random.default_rng(seed);m,t,b=shader('fire');t.nodes.remove(b);L=t.links.new;o=[n for n in t.nodes if n.type=='OUTPUT_MATERIAL'][0];tc=nd(t,'ShaderNodeTexCoord');oi=nd(t,'ShaderNodeObjectInfo');n=nd(t,'ShaderNodeTexNoise');n.noise_dimensions='4D';n.inputs['Scale'].default_value=2.4;n.inputs['Detail'].default_value=9;n.inputs['Distortion'].default_value=.7;L(tc.outputs['Object'],n.inputs['Vector']);w=nd(t,'ShaderNodeMath',operation='MULTIPLY');L(oi.outputs['Random'],w.inputs[0]);w.inputs[1].default_value=40;L(w.outputs[0],n.inputs['W']);sp=nd(t,'ShaderNodeSeparateColor');L(oi.outputs['Color'],sp.inputs[0]);age=sp.outputs[0]
-        r=nd(t,'ShaderNodeValToRGB');E=r.color_ramp;E.elements[0].position=.38;E.elements[0].color=(.05,.012,.004,1);E.elements[1].position=.72;E.elements[1].color=(1,.86,.55,1);q=E.elements.new(.52);q.color=(1,.22,.03,1);sh=nd(t,'ShaderNodeMath',operation='MULTIPLY_ADD');L(age,sh.inputs[0]);sh.inputs[1].default_value=-.30;ad=nd(t,'ShaderNodeMath',operation='ADD');L(n.outputs[0],ad.inputs[0]);ad.inputs[1].default_value=.14;L(ad.outputs[0],sh.inputs[2]);L(sh.outputs[0],r.inputs[0]);e=nd(t,'ShaderNodeEmission');L(r.outputs[0],e.inputs[0]);es=nd(t,'ShaderNodeMath',operation='MULTIPLY');L(oi.outputs['Alpha'],es.inputs[0]);es.inputs[1].default_value=14;L(es.outputs[0],e.inputs[1])
-        lw=nd(t,'ShaderNodeLayerWeight');lw.inputs[0].default_value=.4;a=nd(t,'ShaderNodeMath',operation='SUBTRACT');a.inputs[0].default_value=1.15;L(lw.outputs['Facing'],a.inputs[1]);er=nd(t,'ShaderNodeMath',operation='MULTIPLY_ADD');L(age,er.inputs[0]);er.inputs[1].default_value=-1.1;L(n.outputs[0],er.inputs[2]);x=nd(t,'ShaderNodeMapRange');L(er.outputs[0],x.inputs[0]);x.inputs[1].default_value=-.45;x.inputs[2].default_value=.12;mu=nd(t,'ShaderNodeMath',operation='MULTIPLY');L(a.outputs[0],mu.inputs[0]);L(x.outputs[0],mu.inputs[1]);mu.use_clamp=True;mx=nd(t,'ShaderNodeMixShader');L(mu.outputs[0],mx.inputs[0]);L(nd(t,'ShaderNodeBsdfTransparent').outputs[0],mx.inputs[1]);L(e.outputs[0],mx.inputs[2]);L(mx.outputs[0],o.inputs[0]);s.m=m
-        bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=5,radius=1)
-        for v in bm.verts:v.co*=1+.45*noise.fractal(v.co*1.8,1,2,5)
-        me=bpy.data.meshes.new('boom');bm.to_mesh(me);bm.free();me.shade_smooth();me.materials.append(m);s.me=me;s.sm=live('spark','#ffc070',30);bm=bmesh.new()
-        for i in range(70):
-            d=V(s.g.normal(0,1,3)).normalized()*float(s.g.uniform(.5,1));w=d.orthogonal().normalized()*.006;a,b=d*.9,d*1.0;f=[bm.verts.new(q) for q in(a+w,a-w,b)];bm.faces.new(f)
+        s.L=[];s.g=np.random.default_rng(seed);m,t,b=shader('fire');t.nodes.remove(b);L=t.links.new;o=[n for n in t.nodes if n.type=='OUTPUT_MATERIAL'][0]
+        def M(op,a,b=None,c=None,cl=False):
+            n=nd(t,'ShaderNodeMath',operation=op);n.use_clamp=cl
+            for k,q in enumerate((a,b,c)):
+                if q is None:continue
+                if isinstance(q,(int,float)):n.inputs[k].default_value=q
+                else:L(q,n.inputs[k])
+            return n.outputs[0]
+        tc=nd(t,'ShaderNodeTexCoord');oi=nd(t,'ShaderNodeObjectInfo');n=nd(t,'ShaderNodeTexNoise');n.noise_dimensions='4D';n.inputs['Scale'].default_value=1.7;n.inputs['Detail'].default_value=8;n.inputs['Roughness'].default_value=.62;n.inputs['Distortion'].default_value=.6;L(tc.outputs['Object'],n.inputs['Vector'])
+        sp=nd(t,'ShaderNodeSeparateColor');L(oi.outputs['Color'],sp.inputs[0]);age=sp.outputs[0];L(M('MULTIPLY_ADD',age,.7,M('MULTIPLY',oi.outputs['Random'],40)),n.inputs['W'])
+        g=nd(t,'ShaderNodeNewGeometry');dt=nd(t,'ShaderNodeVectorMath',operation='DOT_PRODUCT');L(g.outputs['Normal'],dt.inputs[0]);L(g.outputs['Incoming'],dt.inputs[1]);core=M('ABSOLUTE',dt.outputs['Value']);nz_=M('SUBTRACT',n.outputs[0],.5)
+        temp=M('SUBTRACT',M('ADD',M('MULTIPLY',core,.42),M('MULTIPLY_ADD',nz_,2.0,.42)),M('MULTIPLY',age,.78))
+        r=nd(t,'ShaderNodeValToRGB');E=r.color_ramp;E.elements[0].position=.10;E.elements[0].color=(.012,.008,.007,1);E.elements[1].position=1;E.elements[1].color=(1,.62,.22,1)
+        for p,c in((.30,(.10,.014,.003,1)),(.50,(.75,.085,.006,1)),(.74,(1,.27,.03,1))):E.elements.new(p).color=c
+        L(temp,r.inputs[0]);e=nd(t,'ShaderNodeEmission');L(r.outputs[0],e.inputs[0]);L(M('MULTIPLY',oi.outputs['Alpha'],1.0),e.inputs[1])
+        al=M('MULTIPLY',M('SUBTRACT',M('ADD',M('POWER',core,1.5),M('MULTIPLY',nz_,2.3)),M('MULTIPLY_ADD',sp.outputs[1],1.25,.10)),1.35,cl=True);al=M('MULTIPLY',al,M('SUBTRACT',1,g.outputs['Backfacing']))
+        mx=nd(t,'ShaderNodeMixShader');L(al,mx.inputs[0]);L(nd(t,'ShaderNodeBsdfTransparent').outputs[0],mx.inputs[1]);L(e.outputs[0],mx.inputs[2]);L(mx.outputs[0],o.inputs[0]);s.m=m
+        bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=4,radius=1);me=bpy.data.meshes.new('boom');bm.to_mesh(me);bm.free();me.shade_smooth();me.materials.append(m);s.me=me;s.sm=live('spark','#ff9a40',16);bm=bmesh.new()
+        for i in range(90):
+            d=V(s.g.normal(0,1,3)).normalized()*float(s.g.uniform(.3,1));w=d.orthogonal().normalized()*.004;f=[bm.verts.new(q) for q in(d*.93+w,d*.93-w,d)];bm.faces.new(f)
         s.sp=bpy.data.meshes.new('sp');bm.to_mesh(s.sp);bm.free();s.sp.materials.append(s.sm)
     def fire(s,t,loc,r,life=1.6,vel=(0,0,0)):
-        o=link(bpy.data.objects.new('boom',s.me));q=link(bpy.data.objects.new('sp',s.sp));l=None;o.rotation_euler=q.rotation_euler=tuple(s.g.uniform(0,6,3));o.location=q.location=loc
-        for z in(o,q):z.visible_shadow=False
-        s.L.append((t,V(loc),r,life,o,q,V(vel)));return s
+        q=link(bpy.data.objects.new('sp',s.sp));q.rotation_euler=tuple(s.g.uniform(0,6,3));q.visible_shadow=False;K=[]
+        for i in range(s.N):
+            o=link(bpy.data.objects.new('boom',s.me));o.visible_shadow=False;o.rotation_euler=tuple(s.g.uniform(0,6,3));d=V(s.g.normal(0,1,3)).normalized();a=(i/s.N)**.6;K.append((o,d*a*float(s.g.uniform(.6,1.45)),float(s.g.uniform(.26,.62))*(1.1-.55*a),float(s.g.uniform(0,.12))+.10*a))
+        s.L.append((t,V(loc),r,life*1.25,K,q,V(vel)));return s
     def __call__(s,t):
-        for t0,p,r,L,o,q,v in s.L:
-            u=(t-t0)/L;h=bool(u<0 or u>1);o.hide_render=q.hide_render=h
+        for t0,p,r,L,K,q,v in s.L:
+            u=(t-t0)/L;h=bool(u<0 or u>1);q.hide_render=h
+            for o,*_ in K:o.hide_render=h
             if h:continue
-            k=1-(1-u)**3;o.scale=(max(.01,r*k),)*3;q.scale=(max(.01,r*2.6*(1-(1-u)**2)),)*3;o.location=q.location=p+v*(t-t0);o.color=(u,u,u,(1-u)**1.6);q.color=(1,1,1,(1-u)**2)
+            k=1-(1-u)**4;c=p+v*(t-t0);q.location=c;q.scale=(max(.01,r*2.8*(1-(1-u)**2)),)*3;q.color=(1,1,1,(1-u)**2);fl=2.2*math.exp(-u*9)+2.3*(1-u)**1.2
+            for o,d,z,dl in K:w=min(1,u*1.05+dl*min(1,u*6));o.location=c+d*(r*k*.82);o.scale=(max(.01,r*z*(.30+.70*k)*(1+.35*u)),)*3;o.color=(w,ss(.25,1,w),0,fl)
 def ray(name,col,es=22):
     "a beam: call b(a,b,r,strength)"
-    m=live(name,col,es);bpy.ops.mesh.primitive_cylinder_add(vertices=16,radius=1,depth=1,end_fill_type='NOTHING');o=bpy.context.object;o.data.materials.append(m);o.visible_shadow=False
+    m=live(name,col,es);t=m.node_tree;L=t.links.new;e=[n for n in t.nodes if n.type=='EMISSION'][0];src=e.inputs[1].links[0].from_socket
+    g=nd(t,'ShaderNodeNewGeometry');dt=nd(t,'ShaderNodeVectorMath',operation='DOT_PRODUCT');cr=nd(t,'ShaderNodeVectorMath',operation='CROSS_PRODUCT');tr=nd(t,'ShaderNodeVectorTransform',vector_type='VECTOR',convert_from='OBJECT',convert_to='WORLD');tr.inputs[0].default_value=(0,0,1);L(g.outputs['Incoming'],cr.inputs[0]);L(tr.outputs[0],cr.inputs[1]);nm=nd(t,'ShaderNodeVectorMath',operation='NORMALIZE');L(cr.outputs[0],nm.inputs[0]);L(g.outputs['Normal'],dt.inputs[0]);L(nm.outputs[0],dt.inputs[1])
+    def M(op,a,b,c=None):
+        n=nd(t,'ShaderNodeMath',operation=op)
+        for k,q in enumerate((a,b,c)):
+            if q is None:continue
+            if isinstance(q,(int,float)):n.inputs[k].default_value=q
+            else:L(q,n.inputs[k])
+        return n.outputs[0]
+    x2=M('MULTIPLY',dt.outputs['Value'],dt.outputs['Value']);w=M('ADD',M('MULTIPLY',M('POWER',M('SUBTRACT',1,x2),2),.022),M('POWER',2.718,M('MULTIPLY',x2,-26)));L(M('MULTIPLY',src,w),e.inputs[1])
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=2.6,depth=1,end_fill_type='NOTHING');o=bpy.context.object;bpy.ops.object.shade_smooth();o.data.materials.append(m);o.visible_shadow=False
     def f(a,b,r,st,k=o):
         a,b=V(a),V(b);d=b-a;k.hide_render=bool(st<=.004);k.location=(a+b)/2;k.rotation_mode='QUATERNION';k.rotation_quaternion=d.to_track_quat('Z','Y');k.scale=(r,r,max(d.length,.01));alpha(k,st)
     f.o=o;return f
