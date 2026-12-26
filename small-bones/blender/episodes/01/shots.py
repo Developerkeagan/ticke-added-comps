@@ -4,7 +4,7 @@ from sets import *
 def march(T,n=3):pass
 @shot('a01','start',fps=8)
 def a01(T):
-    starworld();H=hall(4);S=[]
+    starworld();H=hall(4);gates(H)(1);S=[]
     for i,(x,y) in enumerate(((0,-9.5),(-2.2,-11.5),(2.3,-11.8),(-4.2,-14),(4.4,-14.4),(0,-14.8))):
         o=exo() if i%2==0 else proto('a1e6be12',1.86);S.append((o,Walk(o,stride=.42,arms=.35 if i%2 else 0),V((x,y,0)),i))
     m=glb('e45e96a4',3.1,loc=(-1.1,-17.5,0));m2=glb('662b8d12',2.6,loc=(3.4,-18.5,0));spot((0,-26,7),(0,-8,1),26000,'#cfe4ff',.6);dolly_=dolly((.6,-1.2,.75),(.4,-2.2,.95),(0,-10,1.5),lens=30,focus=(0,-9,1.4));d=dusty(120,(12,10,5),(0,-8,2.5),r=.008)
