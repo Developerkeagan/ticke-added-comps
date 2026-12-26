@@ -94,7 +94,7 @@ class Actor:
     def face(s,brow=0,worry=0,smile=0,lid=0,f=None):
         "brow: up +/down - ; worry: inner ends up + / angry - ; smile + / frown - ; lid 0 open .. 1 shut"
         for q,x in(('L',1),('R',-1)):
-            b=s.rig.pose.bones['brow'+q];b.location=(0,0,0);M=s.rig.data.bones['brow'+q].matrix_local.to_3x3().inverted();b.location=M@V((-x*max(0,-worry)*.004,0,brow*.006+0));b.rotation_euler=(0,worry*.30*x,0);s.k(b,f,'location','rotation_euler')
+            b=s.rig.pose.bones['brow'+q];b.location=(0,0,0);M=s.rig.data.bones['brow'+q].matrix_local.to_3x3().inverted();b.location=M@V((-x*max(0,-worry)*.004,0,brow*.006+0));b.rotation_euler=(0,-worry*.30*x,0);s.k(b,f,'location','rotation_euler')
             b=s.rig.pose.bones['mouth'+q];M=s.rig.data.bones['mouth'+q].matrix_local.to_3x3().inverted();b.location=M@V((x*.004*max(0,smile),0,.0065*smile));s.k(b,f,'location')
             b=s.rig.pose.bones['lid'+q];b.rotation_euler=(-lid*.95,0,0);s.k(b,f,'rotation_euler')
         return s
@@ -109,10 +109,10 @@ class Actor:
         return s
 def head(sk,sex='m',age=0,jaw=1,nose=1,lip=None,hair='short',hc='#1a1412',beard=None,brow=None,eyec='#4a2e18',wide=1,glasses=0,seed=1):
     O=[];z=1.62;d=np.array(hx(sk));dk=tuple(d*.72);lp=hx(lip) if lip else tuple(d*np.array([.80,.52,.50]));f=sex=='f';n=Clay(.022);w=wide
-    n.ell((0,.010,z+.062),(.074*w,.094,.084),sk).ell((0,-.030,z-.005),(.063*w,.072,.080),sk,k=.03).cap((0,-.050,z-.070),(0,-.062,z-.088),.036*jaw*(.88 if f else 1),.025*jaw,sk,k=.03).ell((.050*w,-.018,z-.050),(.018*jaw,.040,.030),sk,sym=True,k=.03)
-    n.ell((.043*w,-.062,z-.012),(.022,.022,.017),sk,sym=True,k=.022).cap((.012,-.088,z+.044),(.052*w,-.070,z+.045),.0095 if f else .0125,.008,sk,sym=True,k=.016)
+    n.ell((0,.010,z+.062),(.074*w,.094,.084),sk).ell((0,-.030,z-.005),(.063*w,.072,.080),sk,k=.03).cap((0,-.050,z-.070),(0,-.062,z-.088),.036*jaw*(.88 if f else 1),.025*jaw,sk,k=.03).ell((.047*w,-.016,z-.052),(.016*jaw,.036,.028),sk,sym=True,k=.03)
+    n.ell((.043*w,-.062,z-.012),(.021,.022,.015),sk,sym=True,k=.026).cap((.012,-.088,z+.044),(.052*w,-.070,z+.045),.0095 if f else .0125,.008,sk,sym=True,k=.016)
     n.cap((0,-.088,z+.032),(0,-.108-.004*nose,z-.018),.0068,.0088*nose,sk,k=.012).ell((.0095,-.100,z-.022),(.0072*nose,.0085,.0062),sk,sym=True,k=.007)
-    n.ell((0,-.080,z-.048),(.027,.015,.017),sk,k=.02)
+    n.ell((0,-.077,z-.048),(.030,.013,.020),sk,k=.028)
     n.cap((-.0215,-.0865,z-.0525),(0,-.0960,z-.0490),.0034,.0050,lp,k=.006).cap((0,-.0960,z-.0490),(.0215,-.0865,z-.0525),.0050,.0034,lp,k=.006).cap((-.016,-.0880,z-.0595),(.016,-.0880,z-.0595),.0046,.0046,lp,k=.007).ell((0,-.0925,z-.0592),(.014,.006,.0050),lp,k=.006).ell((0,-.1010,z-.0543),(.022,.013,.0012),tuple(d*.25),cut=True,k=.003)
     n.ell((0,-.084,z-.088),(.017,.014,.011),sk,k=.014)
     n.ell((.0325,-.092,z+.0245),(.0185,.020,.0125),sk,sym=True,cut=True,k=.010)
@@ -125,7 +125,7 @@ def head(sk,sex='m',age=0,jaw=1,nose=1,lip=None,hair='short',hc='#1a1412',beard=
     o=n.mesh(3300,190,SKIN(),name='face',jit=.018);facew(o);O.append(o)
     # eyes with lids that close
     for q,x in(('L',1),('R',-1)):
-        e=blink_eye((x*.0325,-.0735,z+.0245),.0162,eyec,s=x,pupil=.45,rot=x*.06,lid=tuple(d*.93),open_=(.36 if not f else .42,.62),tilt=-.05,white='#d9d4cc',iw=.56,lidm=SKIN())
+        e=blink_eye((x*.0325,-.0735,z+.0245),.0162,eyec,s=x,pupil=.45,rot=x*.06,lid=tuple(d*.93),open_=(.27 if not f else .33,.50),tilt=-.05,white='#d9d4cc',iw=.62,lidm=SKIN())
         for i,p in enumerate(e):apply(p);rigid(p,'lid'+q if i==2 else 'head');O.append(p)
         if f or 1:
             u=[(x*(.0325+.0165*C(a)),-.0735-.0165*S(1.0+.25*S(a)),z+.0245+.0085*S(a)*1.05) for a in np.linspace(.15,PI-.15,8)];l=tube(u,.0014 if f else .0009,4,'#0c0806');rigid(l,'lid'+q);O.append(l)
@@ -202,7 +202,7 @@ def dress(kind,o,w=1,f=False,acc={}):
         if kind=='uniform':
             for i in range(9):patch([(.060+.019*(i%3)+a*.0088,1.345-.0125*(i//3)+b_*.0050) for a in(-1,1) for b_ in(-1,1)],['#8a2a2a','#2a4a8a','#c9a24a','#2f6a3a','#d9d6cf'][(i*3+1)%5],.010)
             for x in(1,-1):P.append(rigid(hull([(x*a,y,z) for a,y,z in((.085,-.030,1.462),(.085,.050,1.462),(.190,-.030,1.438),(.190,.055,1.438),(.215,.012,1.420),(.14,.01,1.468))],tuple(np.array(hx(o))*.7),F,.003),'chest'));[P.append(rigid(ico(.0085,1,'#d8b45a',G,(x*(.115+.026*i),.010,1.474-.007*i),(1,1,.5)),'chest')) for i in range(3)]
-            P.append(rigid(loft([circ(1.075,.142*w,22,.128*w),circ(1.108,.139*w,22,.125*w)],'#1a1612',mat('leather',None,rough=.4,coat=.3),cap=False),'spine'));P[-1].modifiers.new('s','SOLIDIFY').thickness=.006;apply(P[-1]);P.append(rigid(box(.040,.010,.032,'#c9a24a',(0,-.135*w,1.091),m=G,bev=.003),'spine'))
+            P.append(rigid(loft([circ(1.075,.154*w,22,.146*w),circ(1.108,.151*w,22,.143*w)],'#1a1612',mat('leather',None,rough=.4,coat=.3),cap=False),'spine'));P[-1].modifiers.new('s','SOLIDIFY').thickness=.006;apply(P[-1]);P.append(rigid(box(.040,.010,.032,'#c9a24a',(0,-.150*w,1.091),m=G,bev=.003),'spine'))
     elif kind=='cardigan':
         patch([(-.036,1.44),(.036,1.44),(0,1.26),(-.028,1.36),(.028,1.36)],acc.get('shirt','#e6dccb'),.005);collar(acc.get('shirt','#e6dccb'),.055,.026)
         for x in(1,-1):P.append(rigid(hull([(x*a,cy(x*a,z)-e,z) for a,z in((.036,1.445),(.050,1.440),(.016,1.26),(.002,1.26),(.014,1.12),(.002,1.12)) for e in(.003,.010)],tuple(np.array(hx(o))*.75),F,.002),'chest'))
@@ -276,6 +276,20 @@ def person(sex='m',skin='#c98d68',outfit='suit',top='#2d3850',legs='#23262e',sho
         r=rifle(gun,exo.get('glowc','#5fd8ff') if exo else '#5fd8ff');e=link(bpy.data.objects.new('gun',None))
         for p in r:p.parent=e
         e.parent=A.root;A.gun=e
+    return A
+def save(A,path):
+    bpy.context.scene.frame_set(1);bpy.data.libraries.write(path,set([A.root,A.rig]+list(A.rig.children)+[o for o in bpy.data.objects if o.parent==A.root or(o.parent and o.parent.parent==A.root)]),compress=True)
+def load(n):
+    "a saved human, ready to pose"
+    with bpy.data.libraries.load(f"{sb.LIB}/{n}.blend") as(a,b):N=list(a.objects);b.objects=a.objects
+    A=Actor.__new__(Actor);A.t={};A.objs=[];A.gun=None
+    for nm,o in zip(N,b.objects):
+        link(o);k=nm.split('.')[0]
+        if k=='actor':A.root=o;A.h=o.scale[0]
+        elif o.type=='ARMATURE':A.rig=o;o.hide_render=True
+        elif k=='gun':A.gun=o
+        elif k in('handL','handR','footL','footR','handPL','handPR','footPL','footPR'):A.t[k]=o
+        elif o.type=='MESH':A.objs.append(o)
     return A
 def aim(A,f=None,pos=(-.05,-.26,1.16),rot=(0,0,.25),pitch=0):
     "carry the weapon across the body with both hands on it"

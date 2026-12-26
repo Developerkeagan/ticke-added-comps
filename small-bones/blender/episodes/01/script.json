@@ -1,88 +1,435 @@
-{"voice":"am_puck","speed":0.95,"say":{"Oorin":"Oh-orin","Skarn":"Skarn","Reyes":"Ray-ess","Wanjiru":"Wan-jeeroo","Bruul":"Brool","Teth":"Teth"},
-"lines":[
-["a1","The most dangerous species in the galaxy was discovered by accident. It was us.",0.8],
-["a2","And it started with a bone, the size of your fingernail.",1.1],
-
-["b1","For eleven thousand years, something lived inside a mountain on Mars.",0.6],
-["b2","They were called the Oorin. The oldest race in the galaxy. And their only job was to watch us.",0.6],
-["b3","They watched the pyramids go up. They watched every war. And they never said a word.",0.6],
-["b4","When they stepped outside, the mountain opened. When they stepped back in, the rock closed behind them. No door. No seam. Nothing.",1.2],
-["b5","That is why we never saw them. We took ten thousand pictures of that mountain. It was just a mountain.",0.8],
-["b6","But they made one mistake. A very long time ago, one of their animals died out there. And the dust covered it. And over the years, it turned to stone.",1.3],
-
-["c1","Then we sent a rover.",0.8],
-["c2","It was a slow, careful machine. For six years it climbed over rocks, and it found more rocks.",0.7],
-["c3","Until one morning, its front wheel sank into soft ground. The edge broke away. And something was sticking out.",1.6],
-["c4","From inside the mountain, they watched it happen. And there was nothing they could do.",1.3],
-
-["d1","The picture took fourteen minutes to reach Earth.",0.7],
-["d2","A spine. Ribs. Six legs. Humans had dug up a million fossils. But never one from another world.",1.3],
-["d3","Life, on Mars. The whole planet went crazy.",0.9],
-["d4","But one woman didn't celebrate. Professor Wanjiru had spent her whole life studying dead things. And something was bothering her.",0.7],
-["d5","An animal like this needs food. It needs air. It needs a mother. So where is everything else?",0.9],
-["d6","One skeleton. On a whole planet. That is not an animal that lived here, she said. That is an animal that somebody brought.",1.8],
-
-["e1","Two days later, there was a meeting that never officially happened.",0.7],
-["e2","No phones. No windows. The most powerful people on Earth, and one professor.",0.7],
-["e3","She put the picture on the table. If there is life out there, she said, then what else are we not seeing?",0.8],
-["e4","Somebody came to Mars before us. They crossed the stars to do it. We can barely reach the moon.",0.8],
-["e5","So ask yourself one question. If they come back, and they are not friendly, what do we have?",1.4],
-["e6","Nobody answered. Because everybody knew. We had nothing.",1.0],
-["e7","And then she showed them the last picture. The fossil was on a metal tray. And the lights in the room were on. But nobody had plugged them in.",1.2],
-["e8","The bone was making power. More than a thousand power stations. And it never ran out.",0.9],
-["e9","An old general named Reyes looked at it for a long time. Draw me a weapon, he said. And let's pray we never have to build it.",1.5],
-
-["f1","But far away, somebody had already heard about us.",0.6],
-["f2","The Oorin wrote reports. And reports can be stolen. This one said, clever. Loud. Defenseless.",0.8],
-["f3","The Skarn could read. They were an empire of warriors. They had taken forty worlds, and they had never lost one.",0.8],
-["f4","To them, that report was not a warning. It was a menu.",1.5],
-
-["g1","The first person to see them was a girl in Chile, with a telescope. She counted two hundred new stars. And they were moving.",0.9],
-["g2","Two hundred warships, shaped like closed fists. Six days away.",1.2],
-["g3","So the whole world opened that drawing.",0.7],
-["g4","Day one. Every factory on Earth stopped what it was making.",0.6],
-["g5","Day two. Countries that hated each other were sharing steel.",0.6],
-["g6","Day four. It was taller than a cathedral. And there were twelve of them.",0.8],
-["g7","Day six. They put one tiny piece of bone in the heart of each one. And they waited.",2.2],
-
-["h1","The Skarn did not even bother to hide. They stopped above the Earth, and they sent one message. Kneel.",1.2],
-["h2","Reyes picked up the radio. Good evening, he said. I think you've been given some old information.",1.3],
-["h3","The fists opened. And three million fighters came out.",2.4],
-["h4","Then the cannons woke up.",3.6],
-["h5","It lasted eleven minutes.",1.6],
-["h6","Three million went in. Nobody on Earth cheered. They just stood outside, and watched the sky burn.",1.6],
-["h7","One ship was left. Its engines were dead. But it was in one piece.",1.3],
-
-["i1","Now here is what the galaxy did not understand about humans. They had just been attacked by aliens. And the first thing they did, was take the ship apart.",0.9],
-["i2","We still could not travel between stars. Our fastest rocket would need seventy thousand years to reach the nearest one.",0.7],
-["i3","The Skarn engine did it in an afternoon.",0.8],
-["i4","It took us five weeks to understand it. It took us nine to build a better one.",1.8],
-["i5","And then, we left home.",3.0],
-["i6","For months, human ships went everywhere. They saw oceans standing on their sides. They saw a city built inside a dead star.",0.8],
-["i7","They traded. They listened. They asked questions. And they wrote everything down.",0.8],
-["i8","And then, quietly, every single ship turned around, and went home. And for a while, nobody heard from Earth at all.",1.6],
-
-["j1","That silence scared the galaxy more than the war did.",0.7],
-["j2","There is a place where all the races meet. The Galactic Federation. Sixty-one species. And they had one very urgent question. Who are these people?",0.9],
-["j3","So they sent a delegate to Earth, with an invitation. Come and sit with us, it said. Send your ambassador.",1.0],
-["j4","They were expecting one person.",2.2],
-["j5","Five hundred came.",1.0],
-["j6","They walked in wearing machines. Their rifles hummed. The floor shook. And the guards at the door slowly put their own weapons down.",1.2],
-["j7","And in front of them all, was a small old lady with a handbag. Her name was Dolores. She used to teach primary school.",0.9],
-["j8","The Speaker smiled. Welcome, he said. Every new member may ask for one gift. Gold. Planets. Anything.",0.8],
-["j9","We don't want a gift, she said. We want a rule. We've made a list of weapons. And we would like everyone to promise never to build them.",0.8],
-["j10","How many weapons? he asked. She put the papers down. Five hundred, she said.",1.5],
-
-["k1","And then she started to read.",0.7],
-["k2","Number one. The Long Afternoon. It makes a day that never finishes.",0.8],
-["k3","Number two. Borrowed Gravity.",0.7],
-["k4","Number three. The Second Moon.",0.7],
-["k5","Number four. The Quiet Choir. You only hear it once.",0.8],
-["k6","Number five. Hush, Now.",1.4],
-["k7","The whole hall fell apart laughing. A day that never finishes? A quiet choir? It sounded like bedtime stories.",0.9],
-["k8","And honestly? What a load of nonsense. Great names. But those weapons don't exist. Nobody has ever built one. Nobody could. Not one race, in the whole galaxy, has a weapon like that.",1.2],
-["k9","So they all signed it. Still laughing.",1.0],
-["k10","But one of the Oorin was not laughing. She had watched humans for a very long time. And she knew one thing about them.",1.0],
-["k11","Humans don't make rules about things they imagined.",1.2],
-["k12","They make rules about things they've already done.",4.5]
-]}
+{
+"voice": "am_puck",
+"speed": 0.95,
+"say": {
+"Oorin": "Oh-orin",
+"Skarn": "Skarn",
+"Reyes": "Ray-ess",
+"Wanjiru": "Wan-jeeroo",
+"Bruul": "Brool",
+"Teth": "Teth",
+"Morrow": "Morrow"
+},
+"lines": [
+[
+"a1",
+"The most dangerous species in the galaxy was discovered by accident. It was us.",
+0.8
+],
+[
+"a2",
+"And it started with a bone, the size of your fingernail.",
+1.1
+],
+[
+"b1",
+"For eleven thousand years, something lived inside a mountain on Mars.",
+0.6
+],
+[
+"b2",
+"They were called the Oorin. The oldest race in the galaxy. And their only job was to watch us.",
+0.6
+],
+[
+"b3",
+"They watched the pyramids go up. They watched every war. And they never said a word.",
+0.6
+],
+[
+"b4",
+"When they stepped outside, the mountain opened. When they stepped back in, the rock closed behind them. No door. No seam. Nothing.",
+1.2
+],
+[
+"b5",
+"That is why we never saw them. We took ten thousand pictures of that mountain. It was just a mountain.",
+0.8
+],
+[
+"b6",
+"But they made one mistake. A very long time ago, one of their animals died out there. And the dust covered it. And over the years, it turned to stone.",
+1.3
+],
+[
+"c1",
+"Then we sent a rover.",
+0.8
+],
+[
+"c2",
+"It was a slow, careful machine. For six years it climbed over rocks, and it found more rocks.",
+0.7
+],
+[
+"c3",
+"Until one morning, its front wheel sank into soft ground. The edge broke away. And something was sticking out.",
+1.6
+],
+[
+"c4",
+"From inside the mountain, they watched it happen. And there was nothing they could do.",
+1.3
+],
+[
+"d1",
+"The picture took fourteen minutes to reach Earth.",
+0.7
+],
+[
+"d2",
+"A spine. Ribs. Six legs. Humans had dug up a million fossils. But never one from another world.",
+1.3
+],
+[
+"d3",
+"They checked it a hundred times. It was real. There was life on Mars. The whole planet went crazy.",
+0.9
+],
+[
+"d4",
+"But one woman didn't celebrate. Professor Wanjiru had spent her whole life studying dead things. And something was bothering her.",
+0.7
+],
+[
+"d5",
+"An animal like this needs food. It needs air. It needs a mother. So where is everything else?",
+0.9
+],
+[
+"d6",
+"One skeleton. On a whole planet. That is not an animal that lived here, she said. That is an animal that somebody brought.",
+1.8
+],
+[
+"e1",
+"Two days later, there was a meeting that never officially happened.",
+0.7
+],
+[
+"e2",
+"No phones. No windows. The most powerful people on Earth, and one professor.",
+0.7
+],
+[
+"e3",
+"She put the picture on the table. If there is life out there, she said, then what else are we not seeing?",
+0.8
+],
+[
+"e4",
+"Somebody came to Mars before us. They crossed the stars to do it. And we can barely reach the moon.",
+0.8
+],
+[
+"e4a",
+"A minister laughed at her. You want us to get ready for a war, against nobody?",
+0.8
+],
+[
+"e4b",
+"No, she said. I want us to be ready before there is somebody. Look at our own history. When two worlds meet for the first time, the one with the better ships decides how it goes.",
+1.1
+],
+[
+"e5",
+"So ask yourself one question. If they come back, and they are not friendly, what do we have?",
+1.4
+],
+[
+"e6",
+"Nobody laughed. Because everybody knew the answer. We had nothing.",
+1.0
+],
+[
+"e7",
+"And then she showed them the last picture. The fossil was on a metal tray. And the lights in the room were on. But nobody had plugged them in.",
+1.2
+],
+[
+"e8",
+"The bone was making power. More than a thousand power stations. And it never ran out.",
+0.9
+],
+[
+"e9",
+"An old general named Reyes looked at it for a long time. Draw me a weapon, he said. And let's pray we never have to build it.",
+1.5
+],
+[
+"f1",
+"But far away, somebody had already heard about us.",
+0.6
+],
+[
+"f2",
+"The Oorin wrote reports. And reports can be stolen. This one said, clever. Loud. Defenseless.",
+0.8
+],
+[
+"f3",
+"The Skarn could read. They were an empire of warriors. They had taken forty worlds, and they had never lost one.",
+0.8
+],
+[
+"f3a",
+"No speeches. No warnings. They just arrived, and the planet was theirs.",
+1.0
+],
+[
+"f4",
+"To them, that report was not a warning. It was a menu.",
+1.5
+],
+[
+"g1",
+"The first person to see them was a girl in Chile, with a telescope. She counted two hundred new stars. And they were moving.",
+0.9
+],
+[
+"g2",
+"Two hundred warships, shaped like closed fists. Six days away.",
+1.2
+],
+[
+"g3",
+"So the whole world opened that drawing.",
+0.7
+],
+[
+"g4",
+"Day one. Every factory on Earth stopped what it was making.",
+0.6
+],
+[
+"g5",
+"Day two. Countries that hated each other were sharing steel.",
+0.6
+],
+[
+"g5a",
+"Day three. Nobody slept. People who made cars, and phones, and washing machines, were now making one thing.",
+0.7
+],
+[
+"g6",
+"Day four. It was taller than a cathedral. And there were twelve of them.",
+0.8
+],
+[
+"g7",
+"Day six. They put one tiny piece of bone in the heart of each one. And they waited.",
+2.2
+],
+[
+"h1",
+"The Skarn did not even bother to hide. They stopped above the Earth, and they sent one message. Kneel.",
+1.2
+],
+[
+"h2",
+"Reyes picked up the radio. Good evening, he said. I think you've been given some old information.",
+1.3
+],
+[
+"h3",
+"The fists opened. And three million fighters came out.",
+2.4
+],
+[
+"h4",
+"Then the cannons woke up.",
+3.6
+],
+[
+"h5",
+"It lasted eleven minutes.",
+1.6
+],
+[
+"h6",
+"Three million went in. Nobody on Earth cheered. They just stood outside, and watched the sky burn.",
+1.6
+],
+[
+"h7",
+"One ship was left. Its engines were dead. But it was in one piece.",
+1.3
+],
+[
+"h8",
+"And that was a very big mistake. Because we are curious.",
+1.2
+],
+[
+"i1",
+"Now here is what the galaxy did not understand about humans. They had just been attacked by aliens. And the first thing they did, was take the ship apart.",
+0.9
+],
+[
+"i2",
+"We still could not travel between stars. Our fastest rocket would need seventy thousand years to reach the nearest one.",
+0.7
+],
+[
+"i3",
+"The Skarn engine did it in an afternoon.",
+0.8
+],
+[
+"i4",
+"It took us five weeks to understand it. It took us nine to build a better one.",
+1.8
+],
+[
+"i5",
+"And then, we left home.",
+3.0
+],
+[
+"i6",
+"For months, human ships went everywhere. They saw oceans standing on their sides. They saw a city built inside a dead star.",
+0.8
+],
+[
+"i7",
+"They traded. They listened. They asked questions. And they wrote everything down.",
+0.8
+],
+[
+"i7a",
+"And somewhere out there, they started building things. Things they did not talk about.",
+1.2
+],
+[
+"i8",
+"And then, quietly, every single ship turned around, and went home. And for a while, nobody heard from Earth at all.",
+1.6
+],
+[
+"j1",
+"That silence scared the galaxy more than the war did.",
+0.7
+],
+[
+"j2",
+"There is a place where all the races meet. The Galactic Federation. Sixty-one species. And they had one very urgent question. Who are these people?",
+0.9
+],
+[
+"j3",
+"So they sent a delegate to Earth, with an invitation. Come and sit with us, it said. Send your ambassador.",
+1.0
+],
+[
+"j3a",
+"The delegate was a Morrow. Eight legs, and no face. It gave us the invitation. We gave it a cup of tea.",
+1.2
+],
+[
+"j4",
+"They were expecting one person.",
+2.2
+],
+[
+"j5",
+"Five hundred came.",
+1.0
+],
+[
+"j6",
+"They walked in wearing machines. Their rifles hummed. The floor shook. And the guards at the door slowly put their own weapons down.",
+1.2
+],
+[
+"j6a",
+"Sixty-one species, some of them older than our sun. And not one of them made a sound.",
+1.4
+],
+[
+"j7",
+"And in front of them all, was a small old lady with a handbag. Her name was Dolores. She used to teach primary school.",
+0.9
+],
+[
+"j8",
+"The Speaker smiled. Welcome, he said. Every new member may ask for one gift. Gold. Planets. Anything.",
+0.8
+],
+[
+"j9",
+"We don't want a gift, she said. We want a rule. We've made a list of weapons. And we would like everyone to promise never to build them.",
+0.8
+],
+[
+"j10",
+"How many weapons? he asked. She put the papers down. Five hundred, she said.",
+1.5
+],
+[
+"k1",
+"And then she started to read.",
+0.7
+],
+[
+"k2",
+"Number one. The Long Afternoon. It makes a day that never finishes.",
+0.8
+],
+[
+"k3",
+"Number two. Borrowed Gravity.",
+0.7
+],
+[
+"k4",
+"Number three. The Second Moon.",
+0.7
+],
+[
+"k5",
+"Number four. The Quiet Choir. You only hear it once.",
+0.8
+],
+[
+"k6",
+"Number five. Hush, Now.",
+1.4
+],
+[
+"k7",
+"The whole hall fell apart laughing. A day that never finishes? A quiet choir? It sounded like bedtime stories.",
+0.9
+],
+[
+"k8",
+"And honestly? What a load of nonsense. Great names. But those weapons don't exist. Nobody has ever built one. Nobody could. Not one race, in the whole galaxy, has a weapon like that.",
+1.2
+],
+[
+"k9",
+"So they all signed it. Still laughing.",
+1.0
+],
+[
+"k9a",
+"No race may ever build them. No race may ever use them. It took less than an hour.",
+0.9
+],
+[
+"k10",
+"But one of the Oorin was not laughing. She had watched humans for a very long time. And she knew one thing about them.",
+1.0
+],
+[
+"k11",
+"Humans don't make rules about things they imagined.",
+1.2
+],
+[
+"k12",
+"They make rules about things they've already done.",
+4.5
+]
+]
+}
