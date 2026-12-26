@@ -3,12 +3,12 @@ python film.py <episode shots.py> <shot> [still u | bench]    Finished frames ar
 from mars import *
 import time,json,sys
 OUT=os.environ.get('SB_OUT','out');W_,H_=1280,720;SHOTS={}
-def shot(name,at,fps=4,spp=5,exp=0,bloom=.12,**k):
+def shot(name,at,fps=4,spp=2,exp=0,bloom=.12,**k):
     def d(f):SHOTS[name]=dict(f=f,name=name,at=at,fps=fps,spp=spp,exp=exp,bloom=bloom,**k);return f
     return d
 def setup(spp,exp=0,w=W_,h=H_,threads=1):
     s=bpy.context.scene;r=s.render;r.engine='CYCLES';c=s.cycles;c.samples=spp;c.use_adaptive_sampling=False;c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.denoising_input_passes='RGB_ALBEDO_NORMAL';c.denoising_prefilter='FAST'
-    c.max_bounces=4;c.diffuse_bounces=2;c.glossy_bounces=2;c.transmission_bounces=3;c.transparent_max_bounces=8;c.volume_bounces=0;c.sample_clamp_indirect=4;c.sample_clamp_direct=12;c.caustics_reflective=c.caustics_refractive=False;c.seed=7;c.use_animated_seed=False;c.blur_glossy=1
+    c.max_bounces=3;c.diffuse_bounces=1;c.glossy_bounces=2;c.transmission_bounces=3;c.transparent_max_bounces=8;c.volume_bounces=0;c.sample_clamp_indirect=4;c.sample_clamp_direct=12;c.caustics_reflective=c.caustics_refractive=False;c.seed=7;c.use_animated_seed=False;c.blur_glossy=1
     r.threads_mode='FIXED';r.threads=threads;r.use_persistent_data=True;r.resolution_x=w;r.resolution_y=h;r.image_settings.file_format='JPEG';r.image_settings.quality=96;s.view_settings.view_transform='AgX'
     try:s.view_settings.look='AgX - Medium High Contrast'
     except Exception:pass
@@ -46,7 +46,7 @@ def spans(tim,shots):
     o.sort(key=lambda q:q[0]);return [(a,(o[i+1][0] if i+1<len(o) else E_)-a,s) for i,(a,s) in enumerate(o)]
 import re,importlib.util
 def load_ep(p):
-    sys.modules.setdefault('film',sys.modules['__main__'] if __name__=='__main__' else sys.modules[__name__]);sp=importlib.util.spec_from_file_location('ep',p);m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m);d=os.path.dirname(os.path.abspath(p));tm=json.loads(open(d+'/timing.js').read().split('=',1)[1].rstrip('; \n'));tm['total']=tm.get("total") or tm.get("end") or max(v[1] for v in tm['lines'].values())+tm.get('tail',5);return spans(tm,SHOTS)
+    sys.modules.setdefault('film',sys.modules['__main__'] if __name__=='__main__' else sys.modules[__name__]);sp=importlib.util.spec_from_file_location('ep',p);m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m);d=os.path.dirname(os.path.abspath(p));tm=json.loads(open(d+'/timing.js').read().split('=',1)[1].rstrip('; \n'));tm['total']=(tm.get('end') or 0)+2.4 if tm.get('end') else max(v[1] for v in tm['lines'].values())+tm.get('tail',5);return spans(tm,SHOTS)
 if __name__=='__main__':
     P=load_ep(sys.argv[1]);n=sys.argv[2];m=sys.argv[3] if len(sys.argv)>3 else None
     for a,T,s in P:

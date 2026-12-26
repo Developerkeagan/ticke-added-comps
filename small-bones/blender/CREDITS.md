@@ -4,96 +4,59 @@
 **People:** MakeHuman / MPFB community assets (CC0); hair and shirts packs by Elvaerwyn, culturalibre, punkduck, grinsegold, Mindfront, o4saken, EWS, janexx and others (CC-BY).
 **Rock, sand and light:** Poly Haven (CC0).
 
-**Creatures, suits, weapons, ships, sets** (Sketchfab, Creative Commons Attribution 4.0; adapted: recoloured, re-lit, cut, combined). This lists everything downloaded for the kit; each episode's description names the ones on screen.
+**Creatures, suits, weapons, ships, sets** (Sketchfab, Creative Commons Attribution 4.0; adapted: recoloured, re-lit, cut, combined). Everything the kit uses.
 
-- [Insectoid Monster Rig](https://sketchfab.com/3d-models/01323e4b2563430f9da85cd255b6e176) by DM-913
-- [Forest Guardian](https://sketchfab.com/3d-models/0c07eb6b4be641f0975d2d1a80451cf8) by Jessie
-- [ThroneRoom](https://sketchfab.com/3d-models/0caba86f620144ebbb6b029911aae5f4) by vslite
-- [Armored Female Future Soldier](https://sketchfab.com/3d-models/0d0e50a12a1b476d894a709885275302) by nataliedesign
-- [STICKS](https://sketchfab.com/3d-models/1154b39b15ea44baab4c3b6c336919bb) by nataliedesign
-- [Scifi Corridor Challenge](https://sketchfab.com/3d-models/1a734b698673450bb812676e7d0a878f) by Grigorii Ischenko
-- [Space commando](https://sketchfab.com/3d-models/1dafe98605cb4ca5bd9fe5c85614948c) by sanyaork
-- [FREE Space Ship_WIP](https://sketchfab.com/3d-models/26294a0acb61499db2a521ce6eb9423a) by Blown-hobo
-- [spaceship corridor/hallway](https://sketchfab.com/3d-models/26ea6b3ba92040abacea584c61ab69d1) by zaki razzaque
-- [Wendigo](https://sketchfab.com/3d-models/28dea1b1f0eb4e348ab8a8afeae1b5ab) by DannyAg
-- [Deer Thing](https://sketchfab.com/3d-models/29d688247080467e8d6f56f829077a3b) by Shedmon
-- [Sci-fi -LaserGun - GameReady](https://sketchfab.com/3d-models/2a0fff244c494c8e895046afeba4077b) by Ali haghshenas
-- [Saber-Toothed Tiger Skull](https://sketchfab.com/3d-models/2d0462372e40460e9734a5870c467e30) by John Redden
-- [Skinny](https://sketchfab.com/3d-models/2d3f1308f71a41afb168dcae9bb00923) by nataliedesign
-- [Desert Wanderer Scene](https://sketchfab.com/3d-models/2d6ec75ebf2f43919a5ea86ad2a52d93) by Robert Einsiedel
-- [Stoney Bug](https://sketchfab.com/3d-models/3573136394cd4b79a14c249e060092f2) by nataliedesign
-- [SMG-M32](https://sketchfab.com/3d-models/3a5f98f75e804e5888379cbe640cc883) by Frostoise
-- [Thing](https://sketchfab.com/3d-models/3edb23ecc2fb47d1bae05b068f50a5db) by Shedmon
-- [Alien flower](https://sketchfab.com/3d-models/3fc11a5cdc8e4448a53a6ed3331e7a65) by bolotin29
 - [Alien](https://sketchfab.com/3d-models/4028043549f64b40a14b6b12392663a7) by DJMaesen
-- [Boar Beetle realtime](https://sketchfab.com/3d-models/464baec8f1634d7f9a5d41fa946c9d21) by flioink
-- [Low Poly Horse](https://sketchfab.com/3d-models/482710cb9b0b4020a852ee709abd6cb9) by Ravenlilli
-- [Cybman v3.0](https://sketchfab.com/3d-models/48703b9a6b004316ab40bdf3efec06cd) by sanyaork
-- [AR-H470](https://sketchfab.com/3d-models/4b38c160243743d681d6fdaf3bd77ddb) by Frostoise
-- [Reptillian Alien](https://sketchfab.com/3d-models/4ec6a2ed140b4dcaba5f3bd6c06fd475) by C-List
-- [Fly Trap](https://sketchfab.com/3d-models/550ad9f512084508adf5deaa425d3e1b) by nataliedesign
-- [Mira](https://sketchfab.com/3d-models/573a125189704a7685389ca6a13d7350) by Korpusenko
-- [Alien Character](https://sketchfab.com/3d-models/573d195de8cc44f094c0c6e6c2cb44ff) by Jessica Peterson
-- [Legacy-Class Star Destroyer](https://sketchfab.com/3d-models/5b51b11585f3412d86353f4e939a6805) by lightwarrior
-- [XRK Remote Combat Drone Chassis](https://sketchfab.com/3d-models/60407db103a44d83883a14fb867162cd) by TacticalGlaceon
-- [Autonomous Quadruped Radar Heavy](https://sketchfab.com/3d-models/662b8d12ce2e436bb1b5d3b5e5b2f43c) by nataliedesign
-- [IOZ-501 Starship](https://sketchfab.com/3d-models/666833e1eda84d86a95deecb0aba3c47) by Links_Even
-- [Spaceman](https://sketchfab.com/3d-models/6926a4fba8c4492b8564229a7d917d98) by unreadble
-- [VECTOR-P22](https://sketchfab.com/3d-models/6b2015ec3bbd4e959487135493769190) by Frostoise
-- [Sky Cruiser](https://sketchfab.com/3d-models/6f7851a1ba094f27893af02cd971e30c) by Rakshaan
-- [Monster_Alien](https://sketchfab.com/3d-models/7076e13f3562430f90fed0ab46dba39c) by maxbiba
-- [spaceship](https://sketchfab.com/3d-models/781e531c00d94c9e89dcc8ad9b967d87) by 박용진
-- [Old Sci-fi gun](https://sketchfab.com/3d-models/7c280b2889bf4e0aa05a8f91848e01ea) by sarychev.r
-- [GD55_E&L_A1_DiegoMorado](https://sketchfab.com/3d-models/88143cfff5c34821ae2e2a1eaf75b2eb) by DGameVfx
-- [Free Spaceship](https://sketchfab.com/3d-models/891bb91d22ac4115a8e3c423efb44457) by Ruslan Malovsky
-- [Cyborg Weapon](https://sketchfab.com/3d-models/8bf111f38ff34ad38068739819fdaf0d) by Enalrem
-- [Vesper Burst Fire Machine Gun (Marine Edition)](https://sketchfab.com/3d-models/8c99912dee3d4881a1c818003416667c) by Digital Goblin
-- [Scifi Minigun](https://sketchfab.com/3d-models/9166a5e2eb4347979ddc5150e239aa95) by FinBass
-- [BCC-410](https://sketchfab.com/3d-models/932017e14b304a3eac1cf619a197d49b) by Matthew
-- [Zombie creature_INFECTED](https://sketchfab.com/3d-models/95bc7415669d4a2d8910f6ed0777845d) by senithmalavige
-- [Armored Horse](https://sketchfab.com/3d-models/98c3f1c40a6b422dba76bf5403e0a3d8) by naminoff
-- [Solani - Endboss](https://sketchfab.com/3d-models/9975d04cb48e4be699ba7d2a85838654) by Mathias
-- [Jincho](https://sketchfab.com/3d-models/9a49e336092d4e5aacc01aba739f601a) by antoinepavia
-- [sci-fi rifle v2](https://sketchfab.com/3d-models/9b2cecf1a78243e681c0dbe202637508) by nofaced3d
-- [Alien3](https://sketchfab.com/3d-models/9e04c19287a24db0bf678bd9e2f765f0) by moxstudios
-- [Night Lamb](https://sketchfab.com/3d-models/9e45860b8bdc40d3b99b747ba4900739) by SatiKudasati
-- [Space Explorer](https://sketchfab.com/3d-models/a1e6be12bbfc4cccb9cde8aa77128775) by 3Dimentional
-- [Soldier 1](https://sketchfab.com/3d-models/a1eaff363c8942bbbb3f1f7b795833a8) by Thunder
-- [Alien](https://sketchfab.com/3d-models/a2e12dc0f0e642809d189becdc991396) by ricocilliers
-- [Deathshadow Dreadnought](https://sketchfab.com/3d-models/a338f0a7ea4649c1b991d445ce40fc5f) by ReiSakisaka
-- [Northstar fighter ship](https://sketchfab.com/3d-models/a45170bb77fc4c568b7d94050ecbf54c) by Mark Bai
-- [sci fi  desert creature](https://sketchfab.com/3d-models/a510e91d2f91430f9798f6ec78e7f85a) by Javier Martín Hidalgo
-- [Artic Rifle - Handpainted](https://sketchfab.com/3d-models/a64c09a7e88b4b688f8f7732643ef0d9) by 3DANI
-- [Subject 7](https://sketchfab.com/3d-models/a812fc8bcd294e2392115b61868a0f15) by legitbanana
-- [Armored Alien](https://sketchfab.com/3d-models/a97f9999767944118a81438b64925da4) by nataliedesign
-- [Exoskeleton soldier -stl for 3d printing](https://sketchfab.com/3d-models/aa46909cfdb54b2aadc6ba821e049486) by Andy Woodhead
-- [Pulpodos](https://sketchfab.com/3d-models/aadacbacaca141709fe50e638ddc1be6) by luyssport
-- [Super Snipre rifel](https://sketchfab.com/3d-models/aba75a3743a24b64a86c1f03339e0404) by Artem Goyko
-- [Space cephalopod](https://sketchfab.com/3d-models/ae8fefbd633c429998eb3c15ffeb8d4d) by XennaDemonorph
-- [Sniper Rifle Futuristic](https://sketchfab.com/3d-models/b00986dc8fe649319d3e934a288c3bb9) by trolosqlfod
-- [Lebka koně - Horse skull](https://sketchfab.com/3d-models/b2b5037626514e88bf183db22acbc8bc) by matousekfoto
-- [Eyebeast - Animated](https://sketchfab.com/3d-models/b458af2e4e6f4c61849ad4e1d69e89b1) by nodoxi
-- [Deer Skull](https://sketchfab.com/3d-models/b66da9cc7f4e4895bfcd334c66f003f2) by danny_p3d
-- [First ZBrush Sculpt](https://sketchfab.com/3d-models/b95fb7066c3d46a097ef28cc990a3775) by nataliedesign
-- [Engineer Character](https://sketchfab.com/3d-models/bb4fc1326863479b829253a98ce23fd8) by D3xix
-- [Pig Demon](https://sketchfab.com/3d-models/bba636efaee04b3ea988b2ae4487cfc1) by Lexington Dath
-- [Sci-fi concept Spaceship](https://sketchfab.com/3d-models/bbbcc8c64ed140dc872ca0fdf1c89134) by Aditya Graphical
-- [Barbarian Queen - Realtime Head](https://sketchfab.com/3d-models/bca4d55eba114091888afeb5e134f574) by Katharina Alexander
-- [Sci fi Sniper Rifle](https://sketchfab.com/3d-models/bf19b2ff1cf54f1a8038040c4aa5d913) by pasquill
-- [Leviathan](https://sketchfab.com/3d-models/bf6525e0fe5147fc8aaacdfdbd54b845) by lightwarrior
-- [Gomphothere (?) Skull](https://sketchfab.com/3d-models/c2c29d5f3939457bbe067ae66f2b1102) by James
-- [Futuristic Rifle](https://sketchfab.com/3d-models/c8d14a2ac6a14bdf9c56cd21c55f9c3d) by Charlie Baldwin
-- [Alien](https://sketchfab.com/3d-models/c8da20ee647b4bda8b164d442b13ab4a) by Willy Decarpentrie
-- [Triceratops skull](https://sketchfab.com/3d-models/cbeba7930818452abc853e9cc3877823) by Versal
-- [Free Old Man Head](https://sketchfab.com/3d-models/d56a7cdda5e9452b847a8139d939b4d3) by dayinji
-- [Creature](https://sketchfab.com/3d-models/d68b2ed1bb664354b5622b169f81f224) by Andrea Castillo García
-- [Cyberpunk man](https://sketchfab.com/3d-models/da0af91a6f434e43bdb02f9f60e473c3) by puzanovanton2015
-- [african male head](https://sketchfab.com/3d-models/e3d1e87a76d3464a822c400952e831e1) by DJMaesen
-- [Heavy Armored Mech](https://sketchfab.com/3d-models/e45e96a4f23c4b9baa95463a235974e9) by nataliedesign
-- [Female Head Textured](https://sketchfab.com/3d-models/e774147bf2224e6f83ec89f67ec2ecb6) by Alexander Antipov
 - [Alien Bird](https://sketchfab.com/3d-models/e951d392dfad41dca42807677912cbfa) by weronika.p
-- [Deer Skull - Photoscan](https://sketchfab.com/3d-models/ebd6e5b589cf41929f4748cdd27c5129) by Dmitry Schnein
-- [Sci-fi corridor challenge. space station](https://sketchfab.com/3d-models/f16c6413d5a14b7d8155fd3ac3618029) by warbossdil
-- [Teleoceras aepysoma, Gray Fossil Site, TN.](https://sketchfab.com/3d-models/f3f73d673abf4680a6ca21e339bba95a) by Gray Fossil Site & Museum
-- [Thorus](https://sketchfab.com/3d-models/fbcbdd7ac10e4763991caf28c2074065) by Seyquil
-- [Sci-Fi Soldier](https://sketchfab.com/3d-models/ffdbdf227ae344afa6bcf2788e3a0e13) by Lazanja
+- [Alien Character](https://sketchfab.com/3d-models/573d195de8cc44f094c0c6e6c2cb44ff) by Jessica Peterson
+- [Alien3](https://sketchfab.com/3d-models/9e04c19287a24db0bf678bd9e2f765f0) by moxstudios
+- [Armored Female Future Soldier](https://sketchfab.com/3d-models/0d0e50a12a1b476d894a709885275302) by nataliedesign
+- [Armored Horse](https://sketchfab.com/3d-models/98c3f1c40a6b422dba76bf5403e0a3d8) by naminoff
+- [Autonomous Quadruped Radar Heavy](https://sketchfab.com/3d-models/662b8d12ce2e436bb1b5d3b5e5b2f43c) by nataliedesign
+- [Boar Beetle realtime](https://sketchfab.com/3d-models/464baec8f1634d7f9a5d41fa946c9d21) by flioink
+- [CCity Building Set 1](https://sketchfab.com/3d-models/a2d5c7bfcc2148fb8994864c43dfcc97) by Neberkenezer
+- [Creature](https://sketchfab.com/3d-models/d68b2ed1bb664354b5622b169f81f224) by Andrea Castillo García
+- [Cyborg Weapon](https://sketchfab.com/3d-models/8bf111f38ff34ad38068739819fdaf0d) by Enalrem
+- [Deer Thing](https://sketchfab.com/3d-models/29d688247080467e8d6f56f829077a3b) by Shedmon
+- [Exoplanets](https://sketchfab.com/3d-models/0938591d2f4c4172b09d9eb18ea480d7) by Loïc Norgeot
+- [Exoskeleton soldier -stl for 3d printing](https://sketchfab.com/3d-models/aa46909cfdb54b2aadc6ba821e049486) by Andy Woodhead
+- [Eyebeast - Animated](https://sketchfab.com/3d-models/b458af2e4e6f4c61849ad4e1d69e89b1) by nodoxi
+- [Feline Skeleton Dec](https://sketchfab.com/3d-models/a5d0bb8f55dc4f49b103cd20d65e0b17) by westerly
+- [Fly Trap](https://sketchfab.com/3d-models/550ad9f512084508adf5deaa425d3e1b) by nataliedesign
+- [Free Spaceship](https://sketchfab.com/3d-models/891bb91d22ac4115a8e3c423efb44457) by Ruslan Malovsky
+- [GD55_E&L_A1_DiegoMorado](https://sketchfab.com/3d-models/88143cfff5c34821ae2e2a1eaf75b2eb) by DGameVfx
+- [Heavy Armored Mech](https://sketchfab.com/3d-models/e45e96a4f23c4b9baa95463a235974e9) by nataliedesign
+- [Insectoid Monster Rig](https://sketchfab.com/3d-models/01323e4b2563430f9da85cd255b6e176) by DM-913
+- [IOZ-501 Starship](https://sketchfab.com/3d-models/666833e1eda84d86a95deecb0aba3c47) by Links_Even
+- [Jincho](https://sketchfab.com/3d-models/9a49e336092d4e5aacc01aba739f601a) by antoinepavia
+- [JWST (james webb space telescope)](https://sketchfab.com/3d-models/6c92c08a672640afb58ee44d248fd0fe) by Paul (Sketchfab)
+- [Killer satellite](https://sketchfab.com/3d-models/e4deac74381d43b4a11ca5499bfa4c6d) by kronpano
+- [Leviathan](https://sketchfab.com/3d-models/bf6525e0fe5147fc8aaacdfdbd54b845) by lightwarrior
+- [Monster_Alien](https://sketchfab.com/3d-models/7076e13f3562430f90fed0ab46dba39c) by maxbiba
+- [Old Scifi satellite dish](https://sketchfab.com/3d-models/f01a91e9773e4622b25c4d27903e85c6) by CGKnuenz
+- [Sci-fi concept Spaceship](https://sketchfab.com/3d-models/bbbcc8c64ed140dc872ca0fdf1c89134) by Aditya Graphical
+- [Sci-Fi Reactor Core](https://sketchfab.com/3d-models/a996292bc068406590b4ddd045f7bd19) by Yewon Kim
+- [sci-fi rifle v2](https://sketchfab.com/3d-models/9b2cecf1a78243e681c0dbe202637508) by nofaced3d
+- [Sci-Fi Turret](https://sketchfab.com/3d-models/fe59a306020d4492b50eea6ec47226a3) by JonasDelnaye
+- [Sci-Fi Turret Animation - FK Bone Test](https://sketchfab.com/3d-models/d855153c0e844a49b2ccf56c77f178b5) by Berk Gedik
+- [Scifi Minigun](https://sketchfab.com/3d-models/9166a5e2eb4347979ddc5150e239aa95) by FinBass
+- [SciFi Reactor Core](https://sketchfab.com/3d-models/b3fe00d6b73841a0b6b3a288efc03668) by iedalton
+- [Skinny](https://sketchfab.com/3d-models/2d3f1308f71a41afb168dcae9bb00923) by nataliedesign
+- [Sniper Rifle Futuristic](https://sketchfab.com/3d-models/b00986dc8fe649319d3e934a288c3bb9) by trolosqlfod
+- [Solani - Endboss](https://sketchfab.com/3d-models/9975d04cb48e4be699ba7d2a85838654) by Mathias
+- [Space Explorer](https://sketchfab.com/3d-models/a1e6be12bbfc4cccb9cde8aa77128775) by 3Dimentional
+- [spaceship](https://sketchfab.com/3d-models/781e531c00d94c9e89dcc8ad9b967d87) by 박용진
+- [spaceship corridor/hallway](https://sketchfab.com/3d-models/26ea6b3ba92040abacea584c61ab69d1) by zaki razzaque
+- [STICKS](https://sketchfab.com/3d-models/1154b39b15ea44baab4c3b6c336919bb) by nataliedesign
+- [Stoney Bug](https://sketchfab.com/3d-models/3573136394cd4b79a14c249e060092f2) by nataliedesign
+- [Subject 7](https://sketchfab.com/3d-models/a812fc8bcd294e2392115b61868a0f15) by legitbanana
+- [Telescope](https://sketchfab.com/3d-models/7220b6283360440fbbf8ccff08e25a7f) by Francesco Coldesina
+- [Thing](https://sketchfab.com/3d-models/3edb23ecc2fb47d1bae05b068f50a5db) by Shedmon
+- [Wendigo](https://sketchfab.com/3d-models/28dea1b1f0eb4e348ab8a8afeae1b5ab) by DannyAg
+- [White China Teacup](https://sketchfab.com/3d-models/bfa9fecd9884450baa68192cf44ee9e8) by Connections XR
+- [Worn leather handbag](https://sketchfab.com/3d-models/0732e0dfee7747e49cef95f3d179d880) by Lassi Kaukonen
+- [XRK Remote Combat Drone Chassis](https://sketchfab.com/3d-models/60407db103a44d83883a14fb867162cd) by TacticalGlaceon
+
+**Earth and Moon maps:** NASA imagery, as packaged with three.js.
+**In-between frames:** RIFE (MIT licence).
+**Music and sound recordings:** see `../video/sounds/CREDITS.md`.

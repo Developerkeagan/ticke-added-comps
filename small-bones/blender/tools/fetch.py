@@ -22,10 +22,12 @@ def mh(p):
     if f:zipfile.ZipFile(f).extractall(f'{D}/mh/x/{q}')
     else:print('could not get',q)
 T=[(obj,(m,)) for m in json.load(open(H+'/models.json'))]
-T+=[(ph,(a,'tex')) for a in('red_sand','red_laterite_soil_stones','rock_face_03','cracked_red_ground')]+[(ph,(a,'mod')) for a in('namaqualand_cliff_02','namaqualand_boulder_03','namaqualand_boulder_05','boulder_01','rock_07','rock_09','desk_lamp_arm_01','modern_arm_chair_01')]
-T+=[(dl,(f'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/{a}_2k.hdr',f'hdri/{a}.hdr')) for a in('studio_small_09','photo_studio_01','empty_warehouse_01','kloofendal_overcast')]
+T+=[(ph,(a,'tex')) for a in ['concrete_floor_worn_001', 'concrete_wall_008', 'dark_wood', 'metal_plate_02', 'red_laterite_soil_stones', 'red_sand', 'rock_face_03']]+[(ph,(a,'mod')) for a in ['boulder_01', 'desk_lamp_arm_01', 'metal_office_desk', 'modern_arm_chair_01', 'namaqualand_boulder_03', 'namaqualand_boulder_05', 'rock_07', 'rock_09']]
+T+=[(dl,(f'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/{a}_2k.hdr',f'hdri/{a}.hdr')) for a in ['hangar_interior', 'rogland_clear_night', 'small_empty_room_3', 'small_hangar_01']]
 T+=[(mh,(p,)) for p in 'makehuman_system_assets skins01 skins02 suits01 suits02 shirts01 shirts02 hair01 hair02 hair03 eyebrows01 eyelashes01 faceunits01 visemes01 bodyparts05 glasses01 shoes01 pants01 poses01 cheek01 ears01 nose01 hands01 arms01'.split()]
 T+=[(dl,('https://assets.science.nasa.gov/content/dam/science/psd/mars/resources/gltf_files/25042_Perseverance.glb','nasa/rover.glb'))]
+J='https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/'
+T+=[(dl,(J+a,'earth/'+a)) for a in('earth_atmos_2048.jpg','earth_clouds_1024.png','earth_lights_2048.png','earth_normal_2048.jpg','earth_specular_2048.jpg','moon_1024.jpg')]+[(dl,('https://huggingface.co/yuvraj108c/rife-onnx/resolve/main/rife49_ensemble_True_scale_1_sim.onnx','rife/rife49.onnx'))]
 def run(t):
     try:t[0](*t[1])
     except Exception as e:print('FAILED',t[1],e)

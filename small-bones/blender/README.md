@@ -1,21 +1,26 @@
 # Small Bones: the Blender kit
 
-The new look, from Episode 2 on. Still low poly, but sculpted bodies with seamless joints, simulated cloth, bevelled hard surfaces and real light. Everything is built by code, so any model can be changed and rebuilt.
+Lifelike films, built and rendered by code. Episode 1 is in `episodes/01`.
 
 | File | What it holds |
 |---|---|
-| `kit/sb.py` | Tools: sculpting (`Clay`), cloth, bevelled plates, materials, lights, camera, render |
-| `kit/races.py` | Watchers (Oorin), Skarn, Bruul, Orn, Teth, Hask, Tessim's people, the crystal choir |
-| `kit/ships.py` | Skarn fleet: `closedhand`, `talon`, `hornbreaker`, `broodbarge` |
-| `kit/worlds3.py` | Earth (same land map as Episode 1), the machine, scaffolding, workers |
-| `build.py` | Builds a model once and saves it in `lib/` |
-| `scenes.py` | Staged shots |
-| `cloth_test.py` | The watcher turning with every garment simulated live |
+| `kit/mh.py`, `kit/cast.py` | People (faces, clothes, posing) and the main cast: Oorin, Skarn, exosuit troopers |
+| `kit/mars.py` | Mars ground that wheels press into, NASA's rover, the mountain with the hidden door, night country on Earth |
+| `kit/sets.py` | Species, council room, Federation hall, Earth and planets, explosions, beams, swarms, dust, sparks, the fossil |
+| `kit/film.py` | Shoots the episode: cameras, shot timing from the narration, resumable rendering |
+| `episodes/01/shots.py` | Every shot, in order |
+| `episodes/01/mix.py` | Music and sound, placed on the cuts |
+| `tools/fetch.py` | Downloads the outside models and textures (several GB, so not in git) |
+| `tools/cut.py`, `tools/tween.py` | In-between frames, glow, edge falloff, joining the shots |
+| `tools/caps.py` | Captions timed to the words |
+| `kit/sb.py`, `races.py`, `ships.py`, `worlds3.py`, `scenes.py` | The earlier hand-modelled look |
 
 ```
-python3 -m venv env && env/bin/pip install bpy==5.3.1 scikit-image scipy pillow
-env/bin/python build.py watcher skarn earth        # rebuild models
-env/bin/python scenes.py skarn out.png 20 0.5      # shot, file, samples, size (1 = 1920x1080)
+python3.13 -m venv env && env/bin/pip install bpy==5.3.1 numpy scipy pillow onnxruntime
+env/bin/python tools/fetch.py assets && export SB_ASSETS=$PWD/assets SB_OUT=$PWD/out
+env/bin/python kit/film.py episodes/01/shots.py j12 still 0.5 3     # one still: shot, moment 0..1, samples
+env/bin/python kit/film.py episodes/01/shots.py j12                 # the whole shot (carries on if stopped)
+env/bin/python tools/cut.py episodes/01/shots.py assets/rife/rife49.onnx out cut    # finished picture
 ```
 
-`bpy` 5.3.1 needs Python 3.13. Screenshots are in `shots/`.
+Outside models are Creative Commons Attribution: keep `CREDITS.md` and name the artists wherever a film is posted.
