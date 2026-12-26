@@ -925,8 +925,8 @@ def dawnhill(cap=True):
 @shot('d31','b34-.3',K,5)
 def d31(T):
     "then everything was quiet"
-    M=dawnhill();P=[Player(n,'77_02',onground(M,x,y),r,s,i,walk=False) for i,(n,x,y,r,s) in enumerate((('general',-1.2,0,PI-.1,1),('ilse',.1,.4,PI+.05,2),('tunde',1.3,.1,PI+.1,3)))];X=[fieldcap(P[0].H),headset(P[2].H)];W=rest_(((40,560,14),(-.12,.10,.05)),44,.5);C1=Cloud(40,'#e8b0a4',.62,3,.26);an=ash(200,(12,12,6),(0,0,3),r=.008,v=.22,col='#c8a8a0');mv=dolly((-.3,-6.6,1.25),(-.1,-6.0,1.35),(4,60,10),lens=26)
-    def up(t,T):W(t);C1(t+30,lambda b:(((b*773)%1-.5)*700,620+((b*331)%1)*140,8),80,190,60,26);[p(t,look=(40,560,30)) for p in P];[x() for x in X];an(t);mv(t/T,t)
+    M=dawnhill();P=[Player(n,'77_02',onground(M,x,y),r,s,i,walk=False) for i,(n,x,y,r,s) in enumerate((('general',-1.2,0,PI-.1,1),('ilse',.1,.4,PI+.05,2),('tunde',1.3,.1,PI+.1,3)))];X=[fieldcap(P[0].H),headset(P[2].H)];W=rest_(((40,560,14),(-.12,.10,.05)),44,.5);an=ash(200,(12,12,6),(0,0,3),r=.008,v=.22,col='#c8a8a0');mv=dolly((-.3,-6.6,1.25),(-.1,-6.0,1.35),(4,60,10),lens=26)
+    def up(t,T):W(t);[p(t,look=(40,560,30)) for p in P];[x() for x in X];an(t);mv(t/T,t)
     return up
 def lowest(H,c,q='r',yaw=0,at=(0,0,0)):
     "when and where the hand is nearest the ground"
@@ -936,9 +936,9 @@ def lowest(H,c,q='r',yaw=0,at=(0,0,0)):
 @shot('d32','b35-.25',A,5)
 def d32(T):
     "he bent down, and picked up his cup"
-    M=dawnhill();H=who('general');c=load('26_09');at=onground(M,0,0);z,t0,p=lowest(H,c,'r',.5,at);P=Player(H,'26_09',at,.5,max(0,t0-2.1),1);cap=fieldcap(H);cup=mug();lie=V((p.x,p.y,M.h(p.x,p.y)+.041));W=rest_(((90,560,14),(-.12,.10,.05)),44,.5);C1=Cloud(40,'#e8b0a4',.62,3,.26);an=ash(180,(8,8,5),(0,0,2),r=.007,v=.22,col='#c8a8a0');area((-2,-3,2.6),(0,0,1),1.2,70,'#ffe0cc');mv=dolly((-1.4,-3.5,.72),(-1.2,-3.1,.95),(0,0,.75),(0,0,1.05),lens=28)
+    M=dawnhill();H=who('general');c=load('26_09');at=onground(M,0,0);z,t0,p=lowest(H,c,'r',.5,at);P=Player(H,'26_09',at,.5,max(0,t0-2.1),1);cap=fieldcap(H);cup=mug();lie=V((p.x,p.y,M.h(p.x,p.y)+.041));W=rest_(((90,560,14),(-.12,.10,.05)),44,.5);an=ash(180,(8,8,5),(0,0,2),r=.007,v=.22,col='#c8a8a0');area((-2,-3,2.6),(0,0,1),1.2,70,'#ffe0cc');mv=dolly((-1.4,-3.5,.72),(-1.2,-3.1,.95),(0,0,.75),(0,0,1.05),lens=28)
     def up(t,T):
-        P(t);cap();k=ss(2.05,2.25,t);W(t);C1(t+30,lambda b:(((b*773)%1-.5)*700,620+((b*331)%1)*140,8),80,190,60,26);an(t);H.PM={};h=V(at)+H._pm('hand_r')@V((0,.10,0));H.curl('r',.3+.6*k,.5)
+        P(t);cap();k=ss(2.05,2.25,t);W(t);an(t);H.PM={};h=V(at)+H._pm('hand_r')@V((0,.10,0));H.curl('r',.3+.6*k,.5)
         cup.location=lie*(1-k)+(h+V((0,0,-.03)))*k;cup.rotation_euler=(PI/2*(1-ss(2.1,3.0,t)),0,.6);mv(t/T,t)
     return up
 @shot('d33','b35+3.3',K,5)
@@ -950,8 +950,8 @@ def d33(T):
 @shot('d34','b35~.1',K,5)
 def d34(T):
     "the wreck, quiet, in the pink dust"
-    marssky((2.75,.05),low='#e0a09a',top='#5a6090',st=.7,energy=1.5);torn('#e0a09a');sun((.8,.25,-.20),2.4,'#ffb49c');W=rest_(((0,-60,48),(-.12,.10,.05)),120,.5);C1=Cloud(60,'#e8b0a4',.55,3,.20);sun((.8,.35,-.45),4.5,'#ffac90');mv=dolly((-150,-560,16),(-90,-430,20),(0,-60,62),lens=30)
-    def up(t,T):W(t);C1(t+30,lambda b:(((b*773)%1-.5)*900,250+((b*331)%1)*900,10),120,150,100,24);mv(t/T,t)
+    marssky((2.75,.05),low='#e0a09a',top='#5a6090',st=.7,energy=1.5);torn('#e0a09a');sun((.8,.25,-.20),2.4,'#ffb49c');W=rest_(((0,-60,48),(-.12,.10,.05)),120,.5);sun((.8,.35,-.45),4.5,'#ffac90');mv=dolly((-150,-560,16),(-90,-430,20),(0,-60,62),lens=30)
+    def up(t,T):W(t);mv(t/T,t)
     return up
 @shot('d35','b35~2.6',A,4)
 def d35(T):
