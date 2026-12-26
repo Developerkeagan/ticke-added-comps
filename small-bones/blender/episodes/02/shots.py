@@ -312,8 +312,8 @@ def b07(T):
 @shot('b08','b02+7.1',K,3)
 def b08(T):
     "generators since I was nine"
-    T_,D=kitchen(.7);G=generator((-.12,-.55,.70),.92,.3);H=seat(who('tunde'),0,.25,0);a=Act(H,2);R=wrench();z=H.h+H.sitz;area((-.8,-1.2,1.9),(0,-.3,1.1),.4,22,'#ffe0b0');S_=sparks((-.14,-.62,1.16),24,4,sp=1.0,r=.0025);mv=dolly((.80,-1.75,1.52),(.52,-1.55,1.42),(-.05,-.2,1.12),lens=34)
-    def up(t,T):H.hand('r',(-.16+.03*math.sin(t*6),-.52,1.16-H.sitz+.03*math.sin(t*6+1)),dirn=(.3,-1,-.5));H.curl('r',.95,.6);H.hand('l',(.18,-.55,1.12-H.sitz),dirn=(-.6,-1,-.3));H.curl('l',.6);hold(H,R,'r',tilt=(.4,0,0));a(t,yaw=-.12,pitch=.40,mouthPress=.3,browDown=.3);S_(t,1 if t%1.4<.5 else 0);mv(t/T,t)
+    T_,D=kitchen(.7);G=generator((-.12,-.55,.70),.92,.3);H=seat(who('tunde'),0,.25,0);a=Act(H,2);R=wrench();z=H.h+H.sitz;area((-.8,-1.2,1.9),(0,-.3,1.1),.4,22,'#ffe0b0');S_=sparks((-.14,-.62,1.16),24,4,sp=1.0,r=.0025);mv=dolly((.92,-1.62,1.24),(.72,-1.46,1.20),(.02,-.2,1.13),lens=34)
+    def up(t,T):H.hand('r',(-.16+.03*math.sin(t*6),-.52,1.16-H.sitz+.03*math.sin(t*6+1)),dirn=(.3,-1,-.5));H.curl('r',.95,.6);H.hand('l',(.15,-.52,.96-H.sitz),dirn=(-.6,-1,-.3));H.curl('l',.6);hold(H,R,'r',tilt=(.4,0,0));a(t,yaw=-.12,pitch=.40,mouthPress=.3,browDown=.3);S_(t,1 if t%1.4<.5 else 0);mv(t/T,t)
     return up
 def heartset(dark=1):
     "the heart of the cannon as he sees it: a ring that holds a splinter of bone"
