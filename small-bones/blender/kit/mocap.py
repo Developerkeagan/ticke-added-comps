@@ -6,9 +6,14 @@ MAP=[('pelvis','Hips'),('spine_01','LowerBack'),('spine_02','Spine'),('spine_03'
 def _rot(ax,a):
     c,s=np.cos(a),np.sin(a);o=np.zeros_like(c);i=np.ones_like(c);M={'X':[i,o,o,o,c,-s,o,s,c],'Y':[c,o,s,o,i,o,-s,o,c],'Z':[c,-s,o,s,c,o,o,o,i]}[ax];return np.stack(M,-1).reshape(-1,3,3)
 Z_=np.array([[1.,0,0],[0,0,-1],[0,1,0]])   # Y-up facing +Z  ->  Z-up facing -Y
+BENT={"113_21"}   # recordings where the performer stands crooked: never use
+def lean(c):
+    "worst sideways tilt of head against chest, in degrees; standing clips should stay under 15"
+    U=np.array([0,0,1.]);h,s=c["D"]["Head"]@U,c["D"]["Spine1"]@U;return float(np.degrees(np.arccos(np.clip((h*s).sum(1),-1,1)))[1:].max())
 @functools.lru_cache(None)
 def load(n):
     "world rotation of every joint relative to the T-pose, and the hips' path, at 120 a second"
+    assert n not in BENT,n
     f=glob.glob(f'{MC}/*/{n}.bvh')[0];L=open(f).read().split('\n');J=[];st=[];k=0;c=0
     while not L[k].startswith('MOTION'):
         a=L[k].split()
