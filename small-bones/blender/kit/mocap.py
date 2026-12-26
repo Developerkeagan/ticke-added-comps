@@ -86,18 +86,42 @@ def _rest(H,c):
         for a,b in(('hand_','lowerarm_'),):
             A=H.rig.data.bones[a+q];Bn=H.rig.data.bones[b+q];H.tp[a+q]=H.tp[b+q]@np.array(Bn.matrix_local.to_3x3()).T@np.array(A.matrix_local.to_3x3())
     return H.tp
-def drive(H,c,t,yaw=0,at=(0,0,0),walk=True,loop=False,start=0,keep=(),mirror=False):
+def _lift(H,c):
+    "raise or lower the hips until our legs are exactly as straight as the performer's, measured over the recording"
+    L=H.__dict__.setdefault('lift',{});key=id(c['W'])
+    if key in L:return L[key]
+    L[key]=0;W=c['W'];h=0
+    for _ in range(5):
+        D=[]
+        for i in np.linspace(2,c['n']-3,24).astype(int):
+            L[key]=h;drive(H,c,(i-1)/120,_raw=True)
+            for q,Q in(('l','Left'),('r','Right')):
+                p=c['A'][q][0][i]
+                if (p[2]-c['floor'])*(.85/c['leg'])>.05:continue
+                a,k_,f=W[Q+'UpLeg'][i],W[Q+'Leg'][i],W[Q+'Foot'][i];u,v=a-k_,f-k_;cs=u@v/np.linalg.norm(u)/np.linalg.norm(v);A_,K_,F_=[np.array(H._pm(x+q).translation) for x in('thigh_','calf_','foot_')];la,lb=np.linalg.norm(A_-K_),np.linalg.norm(F_-K_);want=math.sqrt(la*la+lb*lb-2*la*lb*cs);D.append(want-np.linalg.norm(A_-F_))
+        if not D:break
+        h+=1.15*float(np.mean(D))
+    L[key]=h;H.location_=None;return h
+def drive(H,c,t,yaw=0,at=(0,0,0),walk=True,loop=False,start=0,keep=(),mirror=False,_raw=False,stance=None):
     "pose H like the performer t seconds into the clip. yaw turns the whole performance; walk=False keeps them on the spot"
     f=(start+t)*120+1;n=c['n']-1;f=1+(f-1)%(n-1) if loop else min(max(f,1),n-1);i=int(f);u=f-i;j=min(i+1,n);T=_rest(H,c);H.PM={};k=H.leg/c['leg'] if hasattr(H,'leg') else None
     if k is None:b=H.rig.data.bones;H.leg=(b['thigh_l'].head_local-b['calf_l'].head_local).length+(b['calf_l'].head_local-b['foot_l'].head_local).length;k=H.leg/c['leg']
     i0=1+int(start*120);h0=c['W']['Hips'][i0];fw=c['D']['Hips'][i0]@np.array([0,-1,0]);y0=math.atan2(fw[0],-fw[1]);Y=np.array(Matrix.Rotation(yaw-y0,3,'Z'))
+    if stance is not None:walk=False;keep=tuple(keep)+tuple(a+q for a in('thigh_','calf_','foot_','ball_') for q in 'lr')
+    up=_lift(H,c) if walk and not _raw else (H.lift.get(id(c['W']),0) if _raw else 0)
     for a,b in MAP:
         if a not in T or a in keep:continue
         q=Matrix(c['D'][b][i]).to_quaternion().slerp(Matrix(c['D'][b][j]).to_quaternion(),u);R=Matrix(Y@np.array(q.to_matrix())@T[a]).to_4x4();P=H._pm(a)
         if a=='pelvis':
-            h=(c['W']['Hips'][i]*(1-u)+c['W']['Hips'][j]*u);d=Y@(h-h0)*k;b=H.rig.data.bones;R.translation=V((d[0]*walk,d[1]*walk,b['pelvis'].head_local.z+((h[2]-c['floor'])-c['stand'])*k))
+            h=(c['W']['Hips'][i]*(1-u)+c['W']['Hips'][j]*u);d=Y@(h-h0)*k;b=H.rig.data.bones;R.translation=V((d[0]*walk,d[1]*walk,b['pelvis'].head_local.z+up+((h[2]-c['floor'])-c['stand'])*k))
         else:R.translation=P.translation
         H._set(a,R)
+    if stance is not None:
+        # standing: the recorded body on straight legs, feet flat, weight drifting slowly from one to the other
+        b=H.rig.data.bones;g=(start+t);sw=.016*math.sin(g*.55+stance*2.3)+.007*math.sin(g*1.27+stance);w=math.sin(g*.55+stance*2.3);RZ=lambda a:Matrix.Rotation(a,3,'Z');M=H._pm('pelvis');M=M.copy();M.translation=RZ(yaw)@V((sw,.004*math.sin(g*.8+stance),0))+V((0,0,b['pelvis'].head_local.z-.006));H._set('pelvis',M)
+        for q,x in(('l',1),('r',-1)):
+            for a in('thigh_','calf_','foot_','ball_'):H.rig.pose.bones[a+q].matrix_basis=Matrix()
+            H.PM={};f=b['foot_'+q];out=yaw+x*(.10+.05*math.sin(stance*3+x));p=RZ(yaw)@V((x*.098*H.h/1.75,f.head_local.y+.022*x*math.sin(stance*5),0));T_=H._pm('thigh_'+q);R=(RZ(yaw)@b['thigh_'+q].matrix_local.to_3x3()).to_4x4();R.translation=T_.translation;H._set('thigh_'+q,R);_leg(H,q,(p.x,p.y,f.head_local.z));F=(RZ(out)@f.matrix_local.to_3x3()).to_4x4();F.translation=H._pm('foot_'+q).translation;H._set('foot_'+q,F)
     if walk:
         for q in 'lr':
             p,_=c['A'][q];p=p[i]*(1-u)+p[j]*u;d=Y@(p-h0)*k;_leg(H,q,(d[0],d[1],H.rig.data.bones['foot_'+q].head_local.z+max(0,(p[2]-c['floor'])*k)))
