@@ -133,19 +133,34 @@ class Pilot:
             for m in o.data.materials:m and regrade_m(m,sat=.7,val=.8,tint='#b8a8a0',rough=.45)
         A=s.a.animation_data.action if s.a.animation_data else None
         if A:s.a.animation_data_clear()
-        s.T=[]
-        for q in 'LR':
-            t=link(bpy.data.objects.new('grip'+q,None));b=[x for x in s.B if x.name.startswith('b_Metacarpals_Big_'+q)][0];lo=[x for x in s.B if x.name.startswith('b_LowerArm_Big_'+q)][0];c=lo.constraints.new('IK');c.target=t;c.chain_count=3;c.use_stretch=False;s.T.append(t)
         s.r={b.name:(b.rotation_mode,b.matrix_basis.copy()) for b in s.B}
     def bone(s,n):return [b for b in s.B if b.name.startswith(n)][0]
     def bend(s,n,yaw=0,pitch=0,roll=0):
         b=s.bone(n);R=(Matrix.Rotation(yaw,3,'Z')@Matrix.Rotation(pitch,3,'X')@Matrix.Rotation(roll,3,'Y'));W=(s.a.matrix_world@b.bone.matrix_local).to_3x3().normalized();m=s.r[b.name][1].copy();L=(W.inverted()@R@W).to_4x4();b.matrix_basis=m@L
     def __call__(s,t,grips,strain=0,look=0,nod=0,mouth=0):
-        for q,p in zip(s.T,grips):q.location=p
         N=lambda a,k:noise.noise(V((t*a,k,0)));s.bend('b_Spine_Middle02',pitch=.05*math.sin(t*1.7)+.10*strain*(1+.4*N(5,1)),roll=.14*strain*math.sin(t*1.3)+.03*N(8,4)*strain);s.bend('b_Spine_Upper',pitch=.03*math.sin(t*1.7+.5));s.bend('b_Neck',yaw=look*.5,pitch=nod*.5);s.bend('b_Head',yaw=look*.5+.05*N(.9,7),pitch=nod*.5+.05*N(1.1,3));s.bend('b_Mouth_Lower',pitch=mouth*.35)
         for k in 'Inner','Outer':
             for q in 'LR':
                 for i in range(1,7):s.bend(f'b_Tentacle_{k}0{i}_{q}',yaw=.13*math.sin(t*1.9-i*.7+(q=='L')),roll=.10*math.sin(t*1.3-i*.6+(k=='Inner')))
+        s.arms(grips)
+    def _aim(s,n,d0,d1):
+        "turn a bone so that direction d0 becomes d1 (world)"
+        b=s.bone(n);R=V(d0).rotation_difference(V(d1)).to_matrix();A=s.a.matrix_world.to_3x3().normalized();M=b.matrix.copy();o=M.translation.copy();M=((A.inverted()@R@A).to_4x4()@Matrix.Translation(-o)@M);M.translation=o;b.matrix=M
+    def arms(s,grips):
+        "both hands really on the rim: shoulder, elbow, wrist, then the fingers closed round it"
+        U=bpy.context.view_layer.update;W=lambda n:s.a.matrix_world@s.bone(n).head;U();K=[]
+        for q,g,sg in zip('LR',grips,(1,-1)):
+            S0,E,H=W('b_UpperArm_Big_'+q),W('b_LowerArm_Big_'+q),W('b_Metacarpals_Big_'+q);a,b=(E-S0).length,(H-E).length;g=V(g)+V((0,.09,.05));d=g-S0;L=min(d.length,(a+b)*.985);d.normalize();x=(a*a-b*b+L*L)/(2*L);h=math.sqrt(max(0,a*a-x*x));pole=V((sg*.9,.35,-.75));pole=(pole-d*pole.dot(d)).normalized();E2=S0+d*x+pole*h;K.append((q,S0+d*L,E2));s._aim('b_UpperArm_Big_'+q,E-S0,E2-S0)
+        U()
+        for q,g,E2 in K:E=W('b_LowerArm_Big_'+q);s._aim('b_LowerArm_Big_'+q,W('b_Metacarpals_Big_'+q)-E,g-E)
+        U()
+        for q,g,E2 in K:s._aim('b_Metacarpals_Big_'+q,W('b_Middle_Phalanx_Proximal_Big_'+q)-W('b_Metacarpals_Big_'+q),V((0,-1,.10)))
+        U()
+        for w,dr in(('Proximal',(0,-.75,-.65)),('Intermediate',(0,.15,-1)),('Distal',(0,.95,-.3))):
+            for q,_,_ in K:
+                for f in('Middle','Index','Ring'):
+                    n=f'b_{f}_Phalanx_{w}_Big_{q}';nx={'Proximal':f'b_{f}_Phalanx_Intermediate_Big_{q}','Intermediate':f'b_{f}_Phalanx_Distal_Big_{q}'}.get(w);h=W(n);t=W(nx) if nx else s.a.matrix_world@s.bone(n).tail;s._aim(n,t-h,dr)
+            U()
 
 # ---------- things worn on the head, stairs, ships that burn
 class OnHead:

@@ -178,28 +178,51 @@ def hill(st=1.0,can=(70,170,-6),rot=.35,flood=1,tents=1,lights=True):
     "the hill outside Antofagasta: real ground, the cannon behind, still hot"
     M=night(st,ridge=False,rocks_=150);c=None
     if can:
-        p=proto(CAN,165);c=inst(p,can,rot);park(p);x,y,z=can;area((x-70,y-90,z+4),(x,y,z+70),16,1.5e5*flood,'#ffc88a');area((x+90,y-60,z+6),(x,y,z+80),16,1.1e5*flood,'#ffb070');area((x-60,y+110,z+90),(x,y,z+90),24,2.2e5*flood,'#7fa8ff')
+        p=proto(CAN,165);c=inst(p,can,rot);park(p);x,y,z=can;area((x-90,y-110,z+10),(x,y,z+76),16,7e5*flood,'#ffc88a');area((x+95,y-80,z+12),(x,y,z+86),16,5e5*flood,'#ffb070');area((x-60,y+120,z+116),(x,y,z+96),24,9e5*flood,'#7fa8ff')
     if lights:faraway()
     if tents:
         cl=clothm('canvas','#7a7458');L=em('tlamp','#ffd8a0',14)
         for i,(x,y) in enumerate(((-13,19),(-20,24),(17,30),(-9,34),(27,40))):
             h=M.h(x,y);V_=[(x+a*2.2,y+b*3.0,h+c*2.5) for b in(-1,1) for a,c in((-1,0),(-1,.55),(0,1),(1,.55),(1,0))];obj('tent',V_,[(0,1,6,5),(1,2,7,6),(2,3,8,7),(3,4,9,8),(0,1,2,3,4),(5,6,7,8,9)],cl,None,0);sphere(.07,L,(x+1.6,y-3.3,h+2.1),16);point((x+1.6,y-3.4,h+2.0),45,'#ffd0a0',.07)
     return M,c
+def iron(p):
+    "black iron, scorched, with fire showing through the cracks on the burning side"
+    if p.get('iron'):return p
+    p['iron']=1;P=points([p]);lo,hi=P.min(0),P.max(0);sp=float(max(hi-lo))
+    for m in {x for x in p.data.materials if x}:
+        regrade_m(m,sat=.22,val=.42,tint='#a08c80');t=m.node_tree;L=t.links.new
+        for b in [n for n in t.nodes if n.type=='BSDF_PRINCIPLED']:
+            if not b.inputs['Base Color'].links:q=b.inputs['Base Color'].default_value;y=sum(q[:3])/3;b.inputs['Base Color'].default_value=(.05+.30*y,.045+.27*y,.042+.25*y,1)
+            if not b.inputs['Emission Strength'].links:b.inputs['Emission Color'].default_value=(1,.25,.06,1)
+            b.inputs['Metallic'].default_value=.65 if not b.inputs['Metallic'].links else b.inputs['Metallic'].default_value
+            if not b.inputs['Roughness'].links:b.inputs['Roughness'].default_value=.48
+            tc=nd(t,'ShaderNodeTexCoord');n=nd(t,'ShaderNodeTexNoise');n.inputs['Scale'].default_value=9/sp;n.inputs['Detail'].default_value=9;n.inputs['Roughness'].default_value=.68;L(tc.outputs['Object'],n.inputs['Vector'])
+            def M(op,a,c,d=None,cl=False):
+                q=nd(t,'ShaderNodeMath',operation=op);q.use_clamp=cl
+                for k,v in enumerate((a,c,d)):
+                    if v is None:continue
+                    if isinstance(v,(int,float)):q.inputs[k].default_value=v
+                    else:L(v,q.inputs[k])
+                return q.outputs[0]
+            v=M('ABSOLUTE',M('SUBTRACT',n.outputs[0],.5),0);crack=M('SUBTRACT',1,M('MULTIPLY',v,60),cl=True);sx=nd(t,'ShaderNodeSeparateXYZ');L(tc.outputs['Object'],sx.inputs[0]);side=M('MULTIPLY_ADD',M('SUBTRACT',sx.outputs[0],float((lo[0]+hi[0])/2)),2.6/sp,.35,True);n2=nd(t,'ShaderNodeTexNoise');n2.inputs['Scale'].default_value=2.6/sp;n2.inputs['Detail'].default_value=2;L(tc.outputs['Object'],n2.inputs['Vector']);patch=M('MULTIPLY',M('SUBTRACT',n2.outputs[0],.50),7,cl=True);w=M('MULTIPLY',M('MULTIPLY',M('POWER',crack,2),side),patch)
+            E=b.inputs['Emission Strength'];C_=b.inputs['Emission Color'];old=E.links[0].from_socket if E.links else None
+            mx=nd(t,'ShaderNodeMix',data_type='RGBA');L(w,mx.inputs[0]);mx.inputs[6].default_value=tuple(C_.default_value);mx.inputs[7].default_value=(1,.13,.015,1);L(mx.outputs[2],C_);L(M('ADD',M('MULTIPLY',w,2.6),M('MULTIPLY',old,.16) if old else 0),E)
+    return p
 class Wreck:
     "the last ship: burning along one side, coming down. path(t)->(place, turn)"
     def __init__(s,path,k=60,seed=3,fire=1,smoke=1,B=None,n=46,glow_=1):
-        s.path=path;s.B=B or Booms(seed);p=SHIP(3);s.o=inst(p,(0,0,0),0,k);s.k=k;at=lambda q:lambda t:s.pt(t,q);s.P=[]
-        if fire:s.P=[Plume(s.B,at((.45,.7,.5)),n,.26*k,2.6,(0,0,.05*k),1,.5,seed,2.0,1.1*fire),Plume(s.B,at((.75,-.1,-.2)),n//2,.16*k,1.9,(0,0,.05*k),1,.5,seed+1,2.0,1.1*fire)]
-        if smoke:s.P.append(Plume(s.B,at((.4,1.2,.6)),n,.34*k,5.5,(0,0,.06*k),0,.6,seed+2,2.4))
+        s.path=path;s.B=B or Booms(seed);p=iron(SHIP(3));s.o=inst(p,(0,0,0),0,k);s.k=k;at=lambda q:lambda t:s.pt(t,q);s.P=[]
+        if fire:s.P=[Plume(s.B,at(q),int(n*a),r*k,L_,(.10*k,.16*k,.62*k),1,.55,seed+i,2.6,1.15*fire) for i,(q,a,r,L_) in enumerate((((.45,.5,.45),.55,.13,1.7),((.85,-.1,.0),.45,.09,1.4),((1.15,.5,-.3),.35,.07,1.2),((.1,.95,.3),.40,.10,1.5)))]
+        if smoke:s.P.append(Plume(s.B,at((.5,.6,.9)),n,.20*k,5.0,(.14*k,.30*k,.62*k),0,.7,seed+9,3.4))
         s.l=[point((0,0,0),5e3*k*k*.12*glow_,'#ff7a30',.25*k),point((0,0,0),5e3*k*k*.05*glow_,'#ff9a50',.2*k)]
     def pt(s,t,q):p,r=s.path(t);return V(p)+Euler(r).to_matrix()@(V(q)*s.k)
     def __call__(s,t):
         p,r=s.path(t);s.o.location=p;s.o.rotation_euler=r;[q(t) for q in s.P];f=.75+.35*noise.noise(V((t*6,1,0)))
         for l,q in zip(s.l,((1.2,.2,.7),(.9,-1.2,-.6))):l.location=s.pt(t,q)
-        s.l[0].data.energy=600*s.k*s.k*f;s.l[1].data.energy=260*s.k*s.k*f
+        s.l[0].data.energy=190*s.k*s.k*f;s.l[1].data.energy=80*s.k*s.k*f
 def cig(H,mouth=True):
     "a cigarette between the lips"
-    O=[cyl((.012,-.100,-.075),(.030,-.158,-.082),.0038,.0038,12,'#eee',mat('cigp','#e8e2d4',rough=.9)),cyl((.030,-.158,-.082),(.0318,-.164,-.0828),.0037,.0034,12,'#e63',em('cige','#ff6a20',14))];return OnHead(H,O)
+    O=[cyl((.012,-.096,-.094),(.030,-.154,-.103),.0038,.0038,12,'#eee',mat('cigp','#e8e2d4',rough=.9)),cyl((.030,-.154,-.103),(.0318,-.160,-.1039),.0037,.0034,12,'#e63',em('cige','#ff6a20',14))];return OnHead(H,O)
 def wisp(P,t,src,n=9,k=1):
     "smoke curling off a point"
     P([(V(src)+V((.03*math.sin(u*7+t)*u,.05*u,.30*u)),u,.055*k) for u in [((t*.33+i/n)%1) for i in range(n)]])
@@ -277,7 +300,7 @@ def laptop(loc,img='blueprint.png',es=1.5,rot=0):
 @shot('b06','b02-.3',K,12)
 def b06(T):
     "the whole world had opened that drawing"
-    kitchen(.8);H=seat(who('tunde'),0,.12,0);a=Act(H,2,dict(browInnerUp=.15));L=laptop((0,-.42,.763),rot=PI);[(H.hand(q,(s*.13,-.40,.80-H.sitz),dirn=(-s*.2,-1,-.12)),H.curl(q,.45)) for q,s in(('l',1),('r',-1))];m=Player('worker2','62_01',(.95,1.72,0),PI,1,5,walk=False);z=H.h+H.sitz;area((0,-.60,1.0),(0,0,z-.1),.28,7,'#8fc8ff');S_=dust('#d8d4cc',9,lum=.5,thick=.10);mv=dolly((-1.25,-2.55,1.62),(-.72,-2.05,1.45),(.15,.5,1.10),lens=26)
+    kitchen(.8);H=seat(who('tunde'),0,.12,0);a=Act(H,2,dict(browInnerUp=.15));L=laptop((0,-.42,.763),rot=PI);[(H.hand(q,(s*.13,-.40,.80-H.sitz),dirn=(-s*.2,-1,-.12)),H.curl(q,.45)) for q,s in(('l',1),('r',-1))];m=Player('worker2','62_01',(.95,1.72,0),PI,1,5,walk=False);z=H.h+H.sitz;area((0,-.60,1.0),(0,0,z-.1),.28,2.6,'#bfdcff');area((-1.0,-.9,1.9),(0,0,z-.2),.5,22,'#ffd8a8');S_=dust('#d8d4cc',9,lum=.5,thick=.10);mv=dolly((-1.25,-2.55,1.62),(-.72,-2.05,1.45),(.15,.5,1.10),lens=26)
     def up(t,T):a(t,yaw=.05,pitch=.28,browDown=.25*ss(2,3,t));m(t);wisp(S_,t,(.75,2.15,1.12),9,2.2);[H.hand(q,(s*.13+.01*math.sin(t*9+s),-.40,.80-H.sitz+.012*max(0,math.sin(t*11+s*2))),dirn=(-s*.2,-1,-.12)) for q,s in(('l',1),('r',-1))];mv(t/T,t)
     return up
 @shot('b07','b02+4.2',K,10)
@@ -294,7 +317,7 @@ def b08(T):
     return up
 def heartset(dark=1):
     "the heart of the cannon as he sees it: a ring that holds a splinter of bone"
-    starworld(.05);HOT=[];m,t,b=shader('seatm');L=t.links.new;b.inputs['Base Color'].default_value=(*hx('#a8a49a'),1);b.inputs['Metallic'].default_value=1;b.inputs['Roughness'].default_value=.28;oi=nd(t,'ShaderNodeObjectInfo');mu=nd(t,'ShaderNodeMath',operation='MULTIPLY');mu.inputs[1].default_value=14;L(oi.outputs['Alpha'],mu.inputs[0]);b.inputs['Emission Color'].default_value=(1,.22,.03,1);L(mu.outputs[0],b.inputs['Emission Strength']);return m
+    starworld(.05);HOT=[];m,t,b=shader('seatm');L=t.links.new;b.inputs['Base Color'].default_value=(*hx('#a8a49a'),1);b.inputs['Metallic'].default_value=1;b.inputs['Roughness'].default_value=.28;oi=nd(t,'ShaderNodeObjectInfo');mu=nd(t,'ShaderNodeMath',operation='MULTIPLY');mu.inputs[1].default_value=2.6;L(oi.outputs['Alpha'],mu.inputs[0]);b.inputs['Emission Color'].default_value=(1,.22,.03,1);L(mu.outputs[0],b.inputs['Emission Strength']);return m
 def cupparts(m,k=1):
     "cradle: base, ring, six fingers. returns the objects"
     O=[cyl((0,0,-.62*k),(0,0,-.50*k),.62*k,.62*k,64,'#999',m,.02),cyl((0,0,-.50*k),(0,0,-.34*k),.40*k,.26*k,64,'#999',m,.01),tube([(.40*k*C(a),.40*k*S(a),-.10*k) for a in np.linspace(0,2*PI,65)],.045*k,14,'#999',m)]
@@ -313,9 +336,9 @@ def b09(T):
 @shot('b10','b03+4.4',A,12)
 def b10(T):
     "it would melt its own chair"
-    m=heartset();O=cupparts(m);b,g=splinter(.42);b.location=g.location=(0,0,.08);l=point((0,0,.12),90,'#ffb070',.1);area((-2.2,-2.6,2.4),(0,0,-.1),1.4,60,'#ffe8c8');area((2.4,1.8,1.6),(0,0,-.1),1.2,90,'#6fa8ff');X=[(o,np.array([v.co for v in o.data.vertices])) for o in O[2:]];Bm=Booms(3);P=Plume(Bm,lambda t:(0,0,.05),16,.20,1.5,(0,0,.5),0,.5,2);S_=sparks((0,0,.05),50,4,sp=1.6,r=.006,dirn=(0,0,1));drops=[(sphere(.035,m,(0,0,-900),16),i) for i in range(8)];mv=dolly((.6,-2.2,.62),(.25,-1.75,.42),(0,0,-.15),lens=38)
+    m=heartset();O=cupparts(m);b,g=splinter(.42);b.location=g.location=(0,0,.08);l=point((0,0,.12),40,'#ffb070',.1);area((-2.2,-2.6,2.4),(0,0,-.1),1.4,60,'#ffe8c8');area((2.4,1.8,1.6),(0,0,-.1),1.2,90,'#6fa8ff');X=[(o,np.array([v.co for v in o.data.vertices])) for o in O[2:]];Bm=Booms(3);P=Plume(Bm,lambda t:(0,0,.05),16,.20,1.5,(0,0,.5),0,.5,2);S_=sparks((0,0,.05),50,4,sp=1.6,r=.006,dirn=(0,0,1));drops=[(sphere(.035,m,(0,0,-900),16),i) for i in range(8)];mv=dolly((.6,-2.2,.62),(.25,-1.75,.42),(0,0,-.15),lens=38)
     def up(t,T):
-        k=ss(.3,3.0,t);alpha(g,1.2+.4*math.sin(t*30));l.data.energy=60+160*k*(.8+.2*math.sin(t*23))
+        k=ss(.3,3.0,t);alpha(g,1.2+.4*math.sin(t*30));l.data.energy=25+45*k*(.8+.2*math.sin(t*23))
         for o,v in X:w=v.copy();r=np.hypot(v[:,0],v[:,1]);z=np.clip((v[:,2]+.45)/.6,0,1);s=k*z**1.2;w[:,2]=v[:,2]-s*(.34+.10*np.sin(v[:,0]*9+v[:,1]*7));w[:,:2]*=(1+.22*s)[:,None];o.data.vertices.foreach_set('co',w.ravel());o.data.update();alpha(o,.9*k*k)
         b.location=g.location=(0,0,.08-.30*k);b.rotation_euler=g.rotation_euler=(.2+.5*k,.1,.8);P(t,ss(1,2,t));S_(t)
         for q,i in drops:u=(t*.9+i*.37)%1;a=i*2.1;q.location=(.42*C(a),.42*S(a),-.12-.45*u*u) if k>.35 else (0,0,-900);q.scale=(.8,.8,1.3);alpha(q,1)
@@ -422,15 +445,25 @@ def c08(T):
     starworld(1.2);W=Wreck(lambda t:((.4*t,0,-.25*t),(.30+.02*t,.5+.06*t,.7)),3.0,n=56);sun((.6,.7,-.4),1.6,'#9fb8ff');mv=dolly((-3.4,-10.5,2.4),(-.8,-9.6,.9),(.4,0,.1),(1.6,0,-.8),lens=32)
     def up(t,T):W(t);mv(t/T,t)
     return up
+def nightcity(C_,lit=.55):
+    "windows only on walls, dark roofs, streets glowing a little"
+    windows(C_,'#ffd090',900,9,lit)
+    for m in {x for x in C_.data.materials if x}:
+        t=m.node_tree;L=t.links.new
+        for b in [n for n in t.nodes if n.type=='BSDF_PRINCIPLED']:
+            E=b.inputs['Emission Strength']
+            if not E.links:continue
+            g=nd(t,'ShaderNodeNewGeometry');x=nd(t,'ShaderNodeSeparateXYZ');L(g.outputs['Normal'],x.inputs[0]);a=nd(t,'ShaderNodeMath',operation='ABSOLUTE');L(x.outputs[2],a.inputs[0]);q=nd(t,'ShaderNodeMath',operation='LESS_THAN');L(a.outputs[0],q.inputs[0]);q.inputs[1].default_value=.35;y=nd(t,'ShaderNodeMath',operation='MULTIPLY');L(E.links[0].from_socket,y.inputs[0]);L(q.outputs[0],y.inputs[1]);L(y.outputs[0],E)
+    regrade(C_,sat=.4,val=.55,tint='#8890a8') if 0 else [regrade_m(m,sat=.4,val=.6,tint='#98a0b8') for m in {x for x in C_.data.materials if x}];return C_
 def cityview(at=(0,0,0),w=900,n=3,lit=.55):
     "Antofagasta from the air: real blocks, windows lit, street lamps"
-    C_=city();[windows(m_,'#ffd090',900,6,lit) for m_ in (C_,)];k=w/C_.dimensions.x;O=[inst(C_,(at[0]+(i-(n-1)/2)*w*1.02,at[1]+j*w*C_.dimensions.y/C_.dimensions.x*1.02,at[2]),0,k) for i in range(n) for j in range(n)];park(C_);g=np.random.default_rng(4);V_=[];F=[]
-    for i in range(2600):x,y=g.uniform(-w*1.5,w*1.5)+at[0],g.uniform(-w*.4,w*2.4)+at[1];d=1.3;q=len(V_);V_+=[(x-d,y,at[2]+9),(x+d,y,at[2]+9),(x,y+d,at[2]+9+d),(x,y-d,at[2]+9+d)];F+=[(q,q+1,q+2),(q,q+1,q+3)]
+    C_=nightcity(city(),lit);k=w/C_.dimensions.x;O=[inst(C_,(at[0]+(i-(n-1)/2)*w*1.02,at[1]+j*w*C_.dimensions.y/C_.dimensions.x*1.02,at[2]),0,k) for i in range(n) for j in range(n)];park(C_);g=np.random.default_rng(4);V_=[];F=[]
+    for i in range(2600):x,y=g.uniform(-w*n*.5,w*n*.5),g.uniform(-w*.4,w*n*.8);x,y=(round(x/w*4)*w/4,y) if i%2 else (x,round(y/w*5)*w/5);x+=at[0];y+=at[1];d=.8;q=len(V_);V_+=[(x-d,y,at[2]+9),(x+d,y,at[2]+9),(x,y+d,at[2]+9+d),(x,y-d,at[2]+9+d)];F+=[(q,q+1,q+2),(q,q+1,q+3)]
     obj('lamps',V_,F,em('stl2','#ffb860',14),None,0);return O
 @shot('c09','b09+8.0',K,10)
 def c09(T):
     "longer than the city underneath it"
-    HAZE.update(c='#0a1226',e=.5);starworld(.8);box(9000,9000,1,'#222',(0,1500,-1),m=pm('salt2','red_laterite_soil_stones',.02,'#5a564e',.5,.3),bev=0);cityview((0,300,0),700,3);W=Wreck(lambda t:((-420+34*t,1500-20*t,900-40*t),(.35,.35+.04*t,.8)),420,n=56,B=Booms(5));sun((.4,.6,-.6),.5,'#8fa8e0');mv=dolly((-160,-560,210),(-60,-480,170),(-60,900,420),(20,900,330),lens=24)
+    HAZE.update(c='#0a1226',e=.5);starworld(.8);box(9000,9000,1,'#222',(0,1500,-1),m=pm('salt2','red_laterite_soil_stones',.02,'#5a564e',.5,.3),bev=0);cityview((0,300,0),300,7);W=Wreck(lambda t:((-420+34*t,1500-20*t,900-40*t),(.35,.35+.04*t,.8)),420,n=56,B=Booms(5));sun((.4,.6,-.6),.5,'#8fa8e0');mv=dolly((-160,-560,210),(-60,-480,170),(-60,900,420),(20,900,330),lens=24)
     def up(t,T):W(t);mv(t/T,t)
     return up
 @shot('c10','b10-.3',K,12)
@@ -538,7 +571,7 @@ def heli_clip():pass
 @shot('d01','b19-.3',A,10)
 def d01(T):
     "so I ran"
-    M,c=hill(1.0,(24,120,-6),.3);tu=Player('tunde','113_07',onground(M,-3.6,-1.5),PI*.62,.5,2,browInnerUp=.5,eyeWide=.3,jawOpen=.2);il=Player('ilse','113_07',onground(M,-5.6,-1.0),PI*.62,.9,5,browDown=.6,jawOpen=.2);h=headset(tu.H);w=wrench();l=lamp((-8,-10,9),(0,0,1),900,s=3);area((4,4,4),(0,0,1),2,260,'#8fb8ff');an=ash(260,(14,12,5),(1,0,2.4),r=.009);P=dust('#8a7a6a',12,lum=.25,thick=.3);mv=dolly((-1.0,-6.2,1.0),(3.0,-5.6,1.15),(-2.6,0,1.1),(3.4,3.2,1.1),lens=28,shake=.012,e=False)
+    M,c=hill(1.0,(70,230,-6),.3);tu=Player('tunde','113_07',onground(M,-3.6,-1.5),PI*.62,.5,2,browInnerUp=.5,eyeWide=.3,jawOpen=.2);il=Player('ilse','113_07',onground(M,-5.6,-1.0),PI*.62,.9,5,browDown=.6,jawOpen=.2);h=headset(tu.H);w=wrench();l=lamp((-8,-10,9),(0,0,1),2600,s=3);area((4,4,4),(0,0,1),2,260,'#8fb8ff');an=ash(260,(14,12,5),(1,0,2.4),r=.009);P=dust('#8a7a6a',12,lum=.25,thick=.3);mv=dolly((-1.0,-6.2,1.0),(3.0,-5.6,1.15),(-2.6,0,1.1),(3.4,3.2,1.1),lens=28,shake=.012,e=False)
     def up(t,T):
         flick(l,t);tu(t);il(t);h();hold(tu.H,w,'r');an(t)
         for p in(tu,il):p.at=(p.at[0],p.at[1],p.at[2])
@@ -598,7 +631,7 @@ def bridge(alarm=1):
     starworld(.8);E1.lair('#ff4a2a');K=pbr('whl','#2a2220',.4,.85,.8,'#b08a60',scale=6);G=pbr('whg','#8a5a22',.35,1,.6,'#ffd890',scale=12);R=link(bpy.data.objects.new('wheel',None));O=[tube([(.60*C(a),0,.60*S(a)) for a in np.linspace(0,2*PI,65)],.045,14,'#222',K),tube([(.40*C(a),0,.40*S(a)) for a in np.linspace(0,2*PI,65)],.016,8,'#a80',G),cyl((0,-.08,0),(0,.10,0),.12,.12,28,'#a80',G,.01)]
     for i in range(6):a=i*PI/3;O.append(beam((.10*C(a),0,.10*S(a)),(.74*C(a),0,.74*S(a)),.045,.045,'#222',K,.008));O.append(sphere(.055,G,(.76*C(a),0,.76*S(a)),16))
     for o in O:o.parent=R
-    R.location=(0,-1.02,1.52);box(2.8,.7,1.0,'#222',(0,-1.72,.5),m=pm('cons','metal_plate_02',.5,'#5a4a46',.5,.3,rough=.4,metal=.7),bev=.05);cyl((0,-1.45,.9),(0,-1.12,1.52),.10,.08,16,'#222',K);m=em('clt','#ff5a30',7);g=np.random.default_rng(3);[box(.03+.08*g.random(),.03,.008,'#f53',(g.uniform(-1.25,1.25),-1.5-.4*g.random(),1.006),m=m,bev=0) for _ in range(40)]
+    R.location=(0,-.76,1.27);box(2.8,.6,.86,'#222',(0,-1.52,.43),m=pm('cons','metal_plate_02',.5,'#5a4a46',.5,.3,rough=.4,metal=.7),bev=.05);cyl((0,-1.30,.75),(0,-.86,1.27),.10,.08,16,'#222',K);m=em('clt','#ff5a30',7);g=np.random.default_rng(3);[box(.03+.08*g.random(),.03,.008,'#f53',(g.uniform(-1.25,1.25),-1.32-.4*g.random(),.866),m=m,bev=0) for _ in range(40)]
     [tube(curve([(x,-4.6,0),(x*1.05,-4.9,2.4),(x*.6,-4.4,5.6)],16),.12,8,'#222',K) for x in(-4.6,-2.4,2.4,4.6)];g=np.random.default_rng(6);V_=[];F=[]
     for i in range(5200):
         r=abs(g.normal(0,1));x,y=g.normal(0,900),g.uniform(-2600,900);x=round(x/70)*70+g.normal(0,5) if g.random()<.6 else x;y=round(y/90)*90+g.normal(0,5) if g.random()<.4 else y;d=2.0+3*g.random();q=len(V_);V_+=[(x-d,y-d,0),(x+d,y-d,0),(x+d,y+d,0),(x-d,y+d,0)];F.append((q,q+1,q+2,q+3))
@@ -609,24 +642,24 @@ def steer(R,S_,t,strain=1,**k):
 @shot('d07','b22-.3',K,10)
 def d07(T):
     "one old soldier left standing"
-    R,cl=bridge();S_=Pilot();fl=point((-3.6,2.5,2.6),0,'#ff5a28',.3);B_=Booms(3);P=Plume(B_,lambda t:(-4.2,3.5,.4),22,.55,1.7,(0,0,1.5),1,.4,4,1.8,.9);P2=Plume(B_,lambda t:(4.4,6,.2),20,.7,2.0,(0,0,1.6),1,.4,5,1.8,.9);sp=sparks((1.8,1.0,4.6),60,3,dirn=(0,0,-1),r=.012,sp=2);cl.location=(0,-1700,-900);mv=dolly((-2.7,-4.6,1.5),(-1.7,-3.8,1.6),(0,0,1.9),lens=27)
-    def up(t,T):steer(R,S_,t,1,nod=.12,look=.1);P(t);P2(t);sp(t,1 if t%1.7<.7 else 0);fl.data.energy=420*(.8+.5*noise.noise(V((t*7,0,0))));mv(t/T,t);look(mv.o,(0,0,1.9),.16+.05*math.sin(t*.9))
+    R,cl=bridge();S_=Pilot();fl=point((-3.6,2.5,2.6),0,'#ff5a28',.3);B_=Booms(3);P=Plume(B_,lambda t:(-4.2,3.5,.4),22,.55,1.7,(0,0,1.5),1,.4,4,1.8,.9);P2=Plume(B_,lambda t:(4.4,6,.2),20,.7,2.0,(0,0,1.6),1,.4,5,1.8,.9);sp=sparks((1.8,1.0,4.6),60,3,dirn=(0,0,-1),r=.012,sp=2);cl.location=(0,-1500,-420);cl.rotation_euler=(-.42,0,.1);area((-1.8,-2.6,3.0),(0,-.2,1.7),1,190,'#ff9a60');area((2.2,1.8,3.2),(0,0,1.8),1,160,'#8fb0ff');mv=dolly((-3.1,-3.0,1.75),(-2.3,-2.6,1.85),(0,-.35,1.6),lens=27)
+    def up(t,T):steer(R,S_,t,1,nod=.12,look=.1);P(t);P2(t);sp(t,1 if t%1.7<.7 else 0);fl.data.energy=420*(.8+.5*noise.noise(V((t*7,0,0))));mv(t/T,t);look(mv.o,(0,-.35,1.6),.12+.05*math.sin(t*.9))
     return up
 @shot('d08','b22+3.6',K,10)
 def d08(T):
     "the lights of the city coming up at him"
-    R,cl=bridge();S_=Pilot();sp=sparks((-1.8,-1.0,4.6),50,3,dirn=(0,0,-1),r=.012,sp=2);area((-3,2.5,3.2),(0,0,2),1,160,'#ff7a40');mv=dolly((1.15,2.9,2.95),(.80,2.2,2.85),(0,-6,.6),lens=24)
-    def up(t,T):steer(R,S_,t,1);u=t/T;cl.location=(-60*u,-1500+260*u,-820+330*u);cl.rotation_euler=(0,.06*u,.1);sp(t,1 if t%1.3<.5 else 0);mv(u,t);look(mv.o,(0,-6,.6),-.14-.05*math.sin(t*.8))
+    R,cl=bridge();S_=Pilot();sp=sparks((-1.8,-1.0,4.6),50,3,dirn=(0,0,-1),r=.012,sp=2);area((-3,2.5,3.2),(0,0,2),1,160,'#ff7a40');mv=dolly((1.15,2.7,2.75),(.85,2.1,2.65),(0,-6,1.7),lens=24)
+    def up(t,T):steer(R,S_,t,1);u=t/T;cl.location=(-60*u,-1500+420*u,-420+250*u);cl.rotation_euler=(-.42-.10*u,.06*u,.1);sp(t,1 if t%1.3<.5 else 0);mv(u,t);look(mv.o,(0,-6,1.7),-.14-.05*math.sin(t*.8))
     return up
 @shot('d09','b22+7.3',K,12)
 def d09(T):
     "he was trying to miss"
-    R,cl=bridge();S_=Pilot();area((-.9,-2.6,1.6),(0,-.4,2.1),.4,46,'#ffc080');l=point((1.6,.9,2.7),60,'#ff5a28',.2);l.data['e']=60;cl.location=(0,-1500,-700);sp=sparks((.9,.8,3.4),50,3,dirn=(0,0,-1),r=.008,sp=2);mv=dolly((-.75,-2.35,1.95),(-.42,-1.95,2.02),(0,-.3,2.12),lens=36)
-    def up(t,T):steer(R,S_,t,1.6,nod=.10+.1*math.sin(t*1.3),look=.12*math.sin(t*.8),mouth=.6+.4*math.sin(t*2.1));flick(l,t);sp(t,1 if t%1.5<.6 else 0);mv(t/T,t);look(mv.o,(0,-.3,2.12),.10*math.sin(t*.9))
+    R,cl=bridge();S_=Pilot();area((-1.1,-2.2,1.5),(0,-.3,1.85),.4,60,'#ffc080');area((1.5,.9,2.9),(0,0,1.9),.6,110,'#8fb0ff');l=point((1.6,.9,2.7),60,'#ff5a28',.2);l.data['e']=60;cl.location=(0,-1500,-700);sp=sparks((.9,.8,3.4),50,3,dirn=(0,0,-1),r=.008,sp=2);mv=dolly((-.85,-2.15,1.98),(-.55,-1.80,2.02),(0,-.25,1.86),lens=36)
+    def up(t,T):steer(R,S_,t,1.6,nod=.10+.1*math.sin(t*1.3),look=.12*math.sin(t*.8),mouth=.6+.4*math.sin(t*2.1));flick(l,t);sp(t,1 if t%1.5<.6 else 0);mv(t/T,t);look(mv.o,(0,-.25,1.86),.10*math.sin(t*.9))
     return up
 def gunset(at=(-250,900,620),k=1,flood=1,y=230,seed=5):
     "the hill, with a cannon that can turn and aim"
-    M=night(1.0,ridge=False,rocks_=150,seed=seed);Gun.parts(CAN,165);c=Gun((0,y,-6),k,.0);c.aim(V(at));area((-90,y-110,4),(0,y,70),16,1.8e5*flood,'#ffc88a');area((95,y-80,6),(0,y,80),16,1.2e5*flood,'#ffb070');area((-60,y+120,110),(0,y,90),24,2.4e5,'#7fa8ff');faraway(700,(420,680));return M,c
+    M=night(1.0,ridge=False,rocks_=150,seed=seed);Gun.parts(CAN,165);c=Gun((0,y,-6),k,.0);c.aim(V(at));area((-90,y-110,4),(0,y,70),16,8e5*flood,'#ffc88a');area((95,y-80,6),(0,y,80),16,5.5e5*flood,'#ffb070');area((-60,y+120,110),(0,y,90),24,9e5,'#7fa8ff');faraway(700,(420,680));return M,c
 @shot('d10','b23-.4',K,10)
 def d10(T):
     "it was right above us"
@@ -656,15 +689,17 @@ def d11(T):
 @shot('d12','b24+3.6',A,10)
 def d12(T):
     "and it opened"
-    dr=hatchset();tu=Player('tunde','77_02',(-.45,-.34,0),PI+.1,1,2,walk=False,browInnerUp=.5);il=Player('ilse','77_02',(.50,-.52,0),PI-.2,4,5,walk=False,browDown=.4);h=headset(tu.H);bl=point((0,.75,1.35),0,'#8fdcff',.12);g=em('in','#bfeaff',5);sphere(.10,g,(0,.93,1.35),24);l=lamp((-3,-5,4),(0,0,1.3),200,s=1.6);S_=dust('#c8d8e0',10,lum=.9,thick=.2);mv=dolly((.9,-2.4,1.85),(.35,-2.0,1.75),(-.05,.3,1.38),lens=30)
+    dr=hatchset();tu=Player('tunde','77_02',(-.45,-.34,0),PI+.1,1,2,walk=False,browInnerUp=.5);il=Player('ilse','77_02',(.50,-.52,0),PI-.2,4,5,walk=False,browDown=.4);h=headset(tu.H);bl=point((0,.62,1.35),0,'#8fdcff',.06);g=em('in','#bfeaff',5);sphere(.022,g,(0,.80,1.35),24);[box(1.4,.05,1.4,'#222',(0,1.25,1.35),m=pm('hback','metal_plate_02',.5,'#5a5048',.5,.4,rough=.4,metal=.8),bev=0)];CUx=pbr('cuh','#a8602c',.35,1,.5,'#ffc090',scale=300);[tube([(q*C(a),1.0+.06*(i%3),1.35+q*S(a)) for a in np.linspace(0,2*PI,49)],.018,10,'#a63',CUx) for i,q in enumerate((.14,.21,.28,.35,.42))];l=lamp((-3,-5,4),(0,0,1.3),200,s=1.6);S_=dust('#c8d8e0',10,lum=.9,thick=.2);mv=dolly((.9,-2.4,1.85),(.35,-2.0,1.75),(-.05,.3,1.38),lens=30)
     def up(t,T):flick(l,t);k=ease((t-.25)/1.1);dr.rotation_euler=(0,0,2.0*k);bl.data.energy=150*k;tu(t,look=(0,.9,1.35),eyeWide=.5*k);il(t,look=(0,.9,1.35),eyeWide=.4*k);h();S_([(V((.35*C(i*2.4)*(.6+u),.30-.9*u,1.35+.35*S(i*2.4)*(.6+u))),u,.34) for i in range(10) for u in [min(1,max(-1,(t-.35-.05*i)/1.5))]]);mv(t/T,t)
     return up
-def chamber(k=.055):
+def chamber(k=.055,rings=True):
     "inside: fins, copper, and the cup"
-    starworld(.02);m=heartset();S0=link(bpy.data.objects.new('cup',None));O=cupparts(m,k*2.0);[alpha(o,0) for o in O];b,g=splinter(.050);b.location=g.location=(0,0,.012);[setattr(o,'parent',S0) for o in O+[b,g]];CU=pbr('cu','#a8602c',.35,1,.5,'#ffc090',scale=30);K=pbr('fin','#4a4e54',.35,.9,.6,'#b8bcc4',scale=20)
+    m=heartset();bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value=0;S0=link(bpy.data.objects.new('cup',None));O=cupparts(m,k*2.0);[alpha(o,0) for o in O];b,g=splinter(.050);b.location=g.location=(0,0,.012);[setattr(o,'parent',S0) for o in O+[b,g]];CU=pbr('cu','#a8602c',.35,1,.5,'#ffc090',scale=400);K=pbr('fin','#4a4e54',.35,.9,.6,'#b8bcc4',scale=400)
     for i in range(28):
-        a=i/28*2*PI;b_=box(.012,.20,.42,'#555',(.36*C(a),.36*S(a),0),m=K if i%2 else CU,bev=.002);b_.rotation_euler=(0,0,a+PI/2+PI/2)
-    [tube([(r*C(a),r*S(a),z) for a in np.linspace(0,2*PI,65)],.012,10,'#a63',CU) for r,z in((.27,-.17),(.27,.18),(.255,.05))];cyl((0,0,-.40),(0,0,-.075),.10,.05,40,'#555',K,.004);return S0,g
+        a=i/28*2*PI
+        if S(a)<-.72:continue
+        b_=box(.012,.20,.42,'#555',(.36*C(a),.36*S(a),0),m=K if i%2 else CU,bev=.002);b_.rotation_euler=(0,0,a+PI/2+PI/2)
+    [tube([(r*C(a),r*S(a),z) for a in np.linspace(0,2*PI,65)],.012,10,'#a63',CU) for r,z in(((.27,-.17),(.27,.18),(.255,.05)) if rings else ((.27,-.17),))];cyl((0,0,-.40),(0,0,-.075),.10,.05,40,'#555',K,.004);return S0,g
 @shot('d13','b25-.3',K,14)
 def d13(T):
     "a splinter no longer than an eyelash, shining"
@@ -674,7 +709,7 @@ def d13(T):
 @shot('d14','b25+4.2',A,12)
 def d14(T):
     "my bare hand"
-    C0,g=chamber();C0.location=(0,0,1.35);[setattr(o,'location',o.location+V((0,0,1.35))) for o in bpy.data.objects if o.parent is None and o.type=='MESH' and o.location.z<1 and o!=C0 and max(o.dimensions)<.9 or o.name.startswith('tubeX')];alpha(g,1);H=who('tunde');p=Player(H,'77_02',(-.12,-.78,1.35-H.h+.16),PI,1,2,walk=False);h=headset(H);l=point((0,-.02,1.41),5,'#8fdcff',.02);area((-.8,-.3,2.0),(-.1,-.7,1.5),.3,12,'#ffc890');mv=dolly((.16,.52,1.45),(.10,.44,1.44),(-.04,-.4,1.39),lens=26)
+    C0,g=chamber(rings=False);C0.location=(0,0,1.35);[setattr(o,'location',o.location+V((0,0,1.35))) for o in bpy.data.objects if o.parent is None and o.type=='MESH' and o.location.z<1 and o!=C0 and max(o.dimensions)<.9 or o.name.startswith('tubeX')];alpha(g,1);H=who('tunde');p=Player(H,'77_02',(-.12,-.78,1.35-H.h+.16),PI,1,2,walk=False);h=headset(H);l=point((0,-.02,1.41),5,'#8fdcff',.02);area((-.8,-.3,2.0),(-.1,-.7,1.5),.3,30,'#ffc890');area((.5,.1,1.9),(-.1,-.7,1.6),.3,14,'#9fd0ff');mv=dolly((.15,.29,1.47),(.10,.25,1.45),(-.05,-.5,1.40),lens=24)
     def up(t,T):
         u=ease(t/(T*.95));p(t,look=(0,0,1.36),browInnerUp=.7,eyeWide=.4,mouthPress=.4,eyeSquint=.2);e=V((.02,-.40,1.20))*(1-u)+V((.035,-.115,1.345))*u;p.grab('r',tuple(e),pole=(.4,-.2,-1),dirn=(-.1,1,.10),curl=.30);H.curl('r',.30,.15);h();alpha(g,1+.35*math.sin(t*7));l.data.energy=5*(1+.25*math.sin(t*7));mv(t/T,t)
     return up
@@ -687,7 +722,7 @@ def d15(T):
 # ---- the breath
 class Flow:
     "light going the wrong way: streaks that run out of the sky and into the barrels"
-    def __init__(s,n=260,r=.55,L=22,col='#9fe4ff',es=26,seed=3):
+    def __init__(s,n=260,r=.8,L=60,col='#9fe4ff',es=26,seed=3):
         m=live('flow',col,es);bm=bmesh.new();bmesh.ops.create_cone(bm,segments=6,radius1=1,radius2=.15,depth=L/r);me=bpy.data.meshes.new('fl');bm.to_mesh(me);bm.free();me.materials.append(m);g=np.random.default_rng(seed);s.O=[(link(bpy.data.objects.new('fl',me)),g.random(4)) for _ in range(n)];s.r=r
         for o,_ in s.O:o.visible_shadow=False
     def __call__(s,t,tips,src,wide,on=1,sp=.55):
@@ -698,13 +733,13 @@ def breathing(at=(-250,900,560),**k):
 @shot('d16','b26+2.9',A,10)
 def d16(T):
     "the cannon breathed in"
-    M,c,T_,S_,l=breathing();P,X=trio(M,tunde=False,ilse=False,pos=dict(general=(-1.3,0,PI-.1)));f=Flow(260);an=ash(260,(14,14,7),(0,0,3.4),r=.009,v=-.0);D=dusty(200,(14,18,5),(0,4,2.4),r=.010,col='#c8b8a0',es=.5);mv=dolly((-3.2,-7.0,1.2),(-2.4,-6.2,1.3),(-3,120,62),lens=22)
+    M,c,T_,S_,l=breathing();P,X=trio(M,tunde=False,ilse=False,pos=dict(general=(-1.3,0,PI-.1)));f=Flow(260);an=ash(260,(14,14,7),(0,0,3.4),r=.009,v=-.0);D=dusty(200,(14,18,5),(0,4,2.4),r=.010,col='#c8b8a0',es=.5);mv=dolly((-3.4,-8.2,1.5),(-2.8,-7.4,1.6),(-3,120,52),lens=20)
     def up(t,T):k=ss(.9,3.0,t);f(t,T_,(-300,900,640),170,k,.35+.2*k);[alpha(s,.05+1.3*k) for s in S_];[setattr(s,'scale',(1.35-.35*k,)*3) for s in S_];l.data.energy=9e5*k;P['general'](t,look=(-10,230,130));ride(X);an(t);D(t);mv(t/T,t)
     return up
 @shot('d17','b28+1.4',A,10)
 def d17(T):
     "it ran down out of the sky and into the barrels"
-    M,c,T_,S_,l=breathing();f=Flow(420,.5,20);W=Wreck(lambda t:((-250+14*t,900,520-10*t),(.45,.5+.03*t,.9)),70);t0=sum(T_,V())/4;mv=dolly(tuple(t0+V((-95,-120,-40))),tuple(t0+V((-70,-105,-34))),tuple(t0+V((-12,40,10))),lens=26)
+    M,c,T_,S_,l=breathing();f=Flow(520,.7,60);W=Wreck(lambda t:((-250+14*t,900,520-10*t),(.45,.5+.03*t,.9)),70);t0=sum(T_,V())/4;mv=dolly(tuple(t0+V((-95,-120,-40))),tuple(t0+V((-70,-105,-34))),tuple(t0+V((-12,40,10))),lens=26)
     def up(t,T):f(t,T_,(-250,900,520),190,1,.55);W(t);[alpha(s,1.4+.3*math.sin(t*11)) for s in S_];l.data.energy=1.3e6;mv(t/T,t)
     return up
 class Lift:
@@ -720,14 +755,14 @@ class Lift:
 @shot('d18','b28+5.0',A,10)
 def d18(T):
     "all the loose dust on that hill got up and flew toward it"
-    M,c,T_,S_,l=breathing();P,X=trio(M,tunde=False,pos=dict(general=(-.9,.3,PI-.15),ilse=(.7,.8,PI+.1))) if 0 else trio(M,tunde=False,ilse=False,pos=dict(general=(-.9,.3,PI-.15)));L=Lift(M,460);f=Flow(200);area((-5,-4,5),(0,1,1),2,150,'#ffc890');blue=area((0,40,40),(0,0,1),14,14000,'#8fd8ff');mv=dolly((.9,-4.6,.42),(.5,-4.0,.62),(-1,30,10),lens=24)
+    M,c,T_,S_,l=breathing();P,X=trio(M,tunde=False,pos=dict(general=(-.9,.3,PI-.15),ilse=(.7,.8,PI+.1))) if 0 else trio(M,tunde=False,ilse=False,pos=dict(general=(-.9,.3,PI-.15)));L=Lift(M,460);f=Flow(320);area((-5,-4,5),(0,1,1),2,150,'#ffc890');blue=area((0,40,40),(0,0,1),14,14000,'#8fd8ff');mv=dolly((.9,-4.6,.42),(.5,-4.0,.62),(-1,30,10),lens=24)
     def up(t,T):L(t);f(t,T_,(-300,900,640),170,1,.5);[alpha(s,1.3) for s in S_];l.data.energy=9e5;P['general'](t,look=(-5,230,110));ride(X);mv(t/T,t)
     return up
 @shot('d19','b28+8.0',K,12)
 def d19(T):
     "Reyes, with the ground leaving round him"
     M,c=hill(1.0,(-60,190,-6));P,X=trio(M,ilse=False,tunde=False,pos=dict(general=(0,0,.1)));p=P['general'];z=p.H.h+M.h(0,0);bl=area((-1.5,-5,4),(0,0,z-.1),1.4,150,'#8fd8ff');an=ash(260,(4,4,3),(0,0,z-.2),r=.007,v=-1.3,col='#b0a090');key(z,0,0,.45);mv=dolly((.50,-1.15,z-.12),(.40,-1.0,z-.10),(0,0,z-.13),lens=38)
-    def up(t,T):bl.data.energy=150*(1+.3*math.sin(t*9));p(t,look=(-1,-6,z+3.5),eyeWide=.55,browOuterUp=.4,jawOpen=.10);ride(X);an(t);mv(t/T,t)
+    def up(t,T):bl.data.energy=150*(1+.3*math.sin(t*9));p(t,look=(-1,-6,z+1.7),eyeWide=.7,browOuterUp=.4,jawOpen=.10);ride(X);an(t);mv(t/T,t)
     return up
 JERK=lambda t,t0:math.exp(-max(0,t-t0)*2.2)*math.sin(max(0,t-t0)*13)
 @shot('d20','b29-.4',A,10)
@@ -742,8 +777,8 @@ def d20(T):
 @shot('d21','b30-.3',K,10)
 def d21(T):
     "it didn't stop falling, but it slowed"
-    M,c,T_,S_,l=breathing((-160,900,330));f=Flow(300,.5,20);W=Wreck(lambda t:((-180+10*t,900,300-7*t),(.12,.35+.02*t,.9)),90);lm=lamp((-60,60,70),(0,0,1),14000,s=14);P,X=trio(M,pos=dict(general=(-1.5,0,PI+.1),ilse=(-.4,.6,PI),tunde=(8,0,0)),tunde=False);mv=dolly((-3.2,-7,1.0),(-2.6,-6.2,1.2),(-28,120,48),lens=22)
-    def up(t,T):f(t,T_,(-160,900,320),130,1,.6);W(t);[alpha(s,1.3) for s in S_];l.data.energy=9e5;flick(lm,t);[p(t,look=(-40,200,80)) for p in P.values()];ride(X);mv(t/T,t)
+    M,c,T_,S_,l=breathing((-430,900,330));f=Flow(360,.8,70);W=Wreck(lambda t:((-430+14*t,900,300-7*t),(.12,.35+.02*t,.9)),95);lm=lamp((-60,60,70),(0,0,1),14000,s=14);P,X=trio(M,pos=dict(general=(-1.5,0,PI+.1),ilse=(-.4,.6,PI),tunde=(8,0,0)),tunde=False);mv=dolly((-3.2,-7,1.0),(-2.6,-6.2,1.2),(-28,120,48),lens=22)
+    def up(t,T):f(t,T_,(-430,900,300),130,1,.6);W(t);[alpha(s,1.3) for s in S_];l.data.energy=9e5;flick(lm,t);[p(t,look=(-40,200,80)) for p in P.values()];ride(X);mv(t/T,t)
     return up
 # ---- over the city, and down
 @shot('d22','b31-.3',A,10)
@@ -762,26 +797,26 @@ def d22(T):
 def d23(T):
     "people lay flat in the streets"
     street(seed=9,lit=.02);P=[]
-    for i,(n,x,y,r) in enumerate((('girl',-.55,.3,.5),('worker2',.45,.9,-.4),('worker',-1.7,1.7,.8),('worker3',1.7,2.3,-.7))):
+    for i,(n,x,y,r) in enumerate((('girl',-1.0,.2,.35),('worker2',1.0,.5,-.3),('worker',-2.3,2.6,.6),('worker3',2.2,3.0,-.5))):
         H=who(n);H.stand();H.rig.location=(x,y,.13);H.rig.rotation_euler=(PI/2,0,r);[H.hand(q,(s*.13,.06,H.h-.08+.02*s),pole=(1,-.3,-.2),dirn=(-s*.5,.2,1)) for q,s in(('l',1),('r',-1))];H.foot('l',(.13,.0,.10));P.append((H,Act(H,i,dict(browInnerUp=.7,eyeWide=.4))))
-    Wr=Wreck(lambda t:((-12+2*t,46-15*t,17-.2*t),(.03,.08+.02*t,.1)),16,n=44,B=Booms(6));l=area((0,8,14),(0,1,0),12,26000,'#ff7a30');E_=ash(260,(12,14,8),(0,3,4),seed=8,col='#ff7a30',r=.02,v=1.6,glow_=9);mv=dolly((.2,-2.9,.55),(-.2,-2.4,.62),(0,3,1.0),(0,3,1.6),lens=22,shake=.02)
-    def up(t,T):Wr(t);l.data.energy=26000*(.8+.35*noise.noise(V((t*8,0,0))));[a(t,yaw=.5*math.sin(t+i),pitch=-.45) for i,(H,a) in enumerate(P)];E_(t);mv(t/T,t)
+    Wr=Wreck(lambda t:((-12+2*t,46-15*t,17-.2*t),(.03,.08+.02*t,.1)),16,n=44,B=Booms(6));l=area((0,8,14),(0,1,0),12,5200,'#ff7a30');E_=ash(260,(12,14,8),(0,3,4),seed=8,col='#ff7a30',r=.02,v=1.6,glow_=9);mv=dolly((.2,-3.4,.75),(-.2,-2.9,.80),(0,3,1.0),(0,3,1.6),lens=22,shake=.02)
+    def up(t,T):Wr(t);l.data.energy=5200*(.8+.35*noise.noise(V((t*8,0,0))));[a(t,yaw=.5*math.sin(t+i),pitch=-.45) for i,(H,a) in enumerate(P)];E_(t);mv(t/T,t)
     return up
 @shot('d24','b31+7.4',A,10)
 def d24(T):
     "all black iron and fire, with pieces dripping off it"
-    HAZE.update(c='#0a1226',e=.5);starworld(.8);box(9000,9000,1,'#222',(0,1500,-1),m=pm('salt2','red_laterite_soil_stones',.02,'#5a564e',.5,.3),bev=0);cityview((0,200,0),620,3,.25);W=Wreck(lambda t:((-120+30*t,520-70*t,205-5*t),(.04,.10+.02*t,.25)),95,n=60);g=np.random.default_rng(3);rk=rocks(26,V((1,1,1)),(1.4,3.4),4,tint='#3a2a22');hot=em('hot','#ff7a28',12);D=[(r,sphere(float(g.uniform(1.2,2.6)),hot,(0,0,-900),12),g.random(4)) for r,_ in rk];sun((.4,.6,-.6),.6,'#8fa8e0');mv=dolly((-330,-170,190),(-250,-230,165),(-60,420,130),(0,260,130),lens=26)
+    HAZE.update(c='#0a1226',e=.5);starworld(.8);box(9000,9000,1,'#222',(0,1500,-1),m=pm('salt2','red_laterite_soil_stones',.02,'#5a564e',.5,.3),bev=0);cityview((0,-160,0),265,7,.25);W=Wreck(lambda t:((-120+30*t,520-70*t,205-5*t),(.04,.10+.02*t,.25)),95,n=60);g=np.random.default_rng(3);rk=rocks(26,V((1,1,1)),(1.4,3.4),4,tint='#3a2a22');hot=em('hot','#ff7a28',12);D=[(r,sphere(float(g.uniform(1.2,2.6)),hot,(0,0,-900),12),g.random(4)) for r,_ in rk];sun((.4,.6,-.6),.6,'#8fa8e0');mv=dolly((-330,-170,190),(-250,-230,165),(-60,420,130),(0,260,130),lens=26)
     def up(t,T):
         W(t)
         for r,s,q in D:
             u=(t*.30+q[0])%1*3.2;b=t-u;p=W.pt(b,((q[1]-.5)*2.2,(q[2]-.5)*2,-.5))+V((0,-20*u,-9.8*1.6*u*u));z=p.z<1;r.location=p;s.location=p+V((0,0,.6));r.hide_render=s.hide_render=bool(z);r.rotation_euler=(u*3,u*2,q[3]*6)
         mv(t/T,t)
     return up
-def desert(top='#0a1024',low='#2a2030',st=.5,e=.6,sun_=(2.4,.12),hz=.86,tint='#a89078'):
-    marssky(sun_,low=low,top=top,st=st,energy=e);return box(16000,16000,1,'#555',(0,4000,-.5),m=haze(pm('dsalt','red_laterite_soil_stones',.02,tint,.7,.35),col=low,near=800,far=8000,amt=hz),bev=0)
+def desert(top='#0a1024',low='#2a2030',st=1.0,e=2.4,sun_=(2.75,.05),hz=.86,tint='#a89078'):
+    marssky(sun_,low=low,top=top,st=st,energy=e);sun((.8,.25,-.25),1.1,'#ff9c80');return torn(low,.75,0)
 class Cloud:
     "a wall of dust that boils up along a line and keeps climbing"
-    def __init__(s,n=60,col='#9a7a5c',lum=.30,seed=3,thick=.42):s.D=dust(col,n,lum=lum,thick=thick);g=np.random.default_rng(seed);s.q=g.random((n,5));s.n=n
+    def __init__(s,n=60,col='#a88468',lum=.55,seed=3,thick=.42):s.D=dust(col,n,lum=lum,thick=thick);g=np.random.default_rng(seed);s.q=g.random((n,5));s.n=n
     def __call__(s,t,src,r,rise,wide,life=4):
         P=[]
         for i,q in enumerate(s.q):
@@ -790,13 +825,13 @@ class Cloud:
 @shot('d25','b32-.3',A,10)
 def d25(T):
     "past them, and down on the open desert"
-    desert(low='#3a2a34',top='#0c1430');faraway(500,(-1400,-900),(-900,900),(0,20),4);W=Wreck(lambda t:((-160+20*t,1500-150*t,330-46*t),(.16-.02*t,.08,.10)),150,n=60);mv=dolly((-300,-260,30),(-280,-240,34),(-120,1200,240),(-80,700,110),lens=30)
+    desert(low='#a8604c',top='#1a2850');faraway(500,(-1400,-900),(-900,900),(0,20),4);W=Wreck(lambda t:((-160+20*t,1500-150*t,330-46*t),(.16-.02*t,.08,.10)),150,n=60);mv=dolly((-300,-260,30),(-280,-240,34),(-120,1200,240),(-80,700,110),lens=30)
     def up(t,T):W(t);mv(t/T,t)
     return up
 @shot('d26','b32+3.0',A,10)
 def d26(T):
     "it put out two of its claws, as you'd put out your hands"
-    desert(low='#3a2a34',top='#0c1430');t0=2.2;v=110;path=lambda t:((0,420-v*min(t,t0)-(v*.8)*(1-math.exp(-max(0,t-t0)*.7))/.7,max(96,215-54*t) if t<t0 else 96-14*ss(t0,t0+1,t)+9*JERK(t,t0)),(.10-.14*ss(t0,t0+.8,t)+.04*JERK(t,t0),.06*JERK(t,t0),.06));W=Wreck(path,120,n=60);C1,C2=Cloud(46,seed=3),Cloud(46,seed=4);B_=W.B;[B_.fire(t0+.02+.16*i,(-70+140*(i%2),420-v*t0-150-i*16,16),30+6*i,1.5) for i in range(5)];mv=dolly((-420,-330,34),(-400,-420,44),(0,260,120),(0,-10,60),lens=28,shake=.4)
+    desert(low='#a8604c',top='#1a2850');t0=2.2;v=110;path=lambda t:((0,420-v*min(t,t0)-(v*.8)*(1-math.exp(-max(0,t-t0)*.7))/.7,max(96,215-54*t) if t<t0 else 96-14*ss(t0,t0+1,t)+9*JERK(t,t0)),(.10-.14*ss(t0,t0+.8,t)+.04*JERK(t,t0),.06*JERK(t,t0),.06));W=Wreck(path,120,n=60);C1,C2=Cloud(46,seed=3),Cloud(46,seed=4);B_=W.B;[B_.fire(t0+.02+.16*i,(-70+140*(i%2),420-v*t0-150-i*16,16),30+6*i,1.5) for i in range(5)];mv=dolly((-420,-330,34),(-400,-420,44),(0,260,120),(0,-10,60),lens=28,shake=.4)
     def up(t,T):
         W(t);B_(t);f=lambda x:(lambda b:None if False else (x,path(b+t0)[0][1]-130,4))
         for c,x in((C1,-78),(C2,78)):c(t-t0,f(x),62,190,60,3.4)
@@ -805,19 +840,28 @@ def d26(T):
 @shot('d27','b32+7.0',A,10)
 def d27(T):
     "the claws go into the ground"
-    desert(low='#3a2a34',top='#0c1430');v=95;path=lambda t:((0,250-v*(1-math.exp(-t*.35))/.35,84-3*t+3*math.sin(t*7)*math.exp(-t*.3)),(-.05+.012*math.sin(t*9),.02*math.sin(t*7),.04));W=Wreck(path,120,n=56);C1,C2=Cloud(56,seed=5),Cloud(56,seed=6);R=rocks(70,V((1,1,1)),(2,7),7,tint='#6a5444');g=np.random.default_rng(4);q=g.random((70,4));mv=dolly((95,-330,9),(120,-420,12),(0,60,55),(0,-120,50),lens=24,shake=.5)
+    desert(low='#a8604c',top='#1a2850');v=95;path=lambda t:((0,250-v*(1-math.exp(-t*.35))/.35,84-3*t+3*math.sin(t*7)*math.exp(-t*.3)),(-.05+.012*math.sin(t*9),.02*math.sin(t*7),.04));W=Wreck(path,120,n=56);C1,C2=Cloud(56,seed=5),Cloud(56,seed=6);R=rocks(70,V((1,1,1)),(2,7),7,tint='#6a5444');g=np.random.default_rng(4);q=g.random((70,4));mv=dolly((95,-330,9),(120,-420,12),(0,60,55),(0,-120,50),lens=24,shake=.5)
     def up(t,T):
         W(t);[c(t+3,lambda b,x=x:(x,path(max(0,b-3))[0][1]-125,4),58,170,60,3.0) for c,x in((C1,-74),(C2,74))]
         for i,(r,_) in enumerate(R):u=((t+3)/2.6+q[i][0])%1*2.6;b=max(0,t-u);p=V((-74 if i%2 else 74,path(b)[0][1]-140,2))+V(((q[i][1]-.5)*70*u,-46*q[i][2]*u-20*u,(38+46*q[i][3])*u-19*u*u));r.location=p;r.hide_render=bool(p.z<0);r.rotation_euler=(u*5*q[i][1],u*4,u*3)
         mv(t/T,t)
     return up
-def ditch(y0=0,L_=9000,w=150,d=34,loc=0):
-    "nine kilometers of torn ground"
-    n,mm=90,41;g=np.random.default_rng(5);V_=[];xs=np.linspace(-1,1,mm)
-    for i in range(n):
-        y=y0+L_*(i/(n-1))**1.6
-        for x in xs:a=abs(x);h=(-d*(1-(a/.55)**2) if a<.55 else 20*math.exp(-((a-.68)/.12)**2))*(1+.45*noise.noise(V((x*4,y*.012,1))))+5*noise.noise(V((x*9,y*.03,4)));V_.append((loc+x*w*(1+.10*noise.noise(V((y*.004,0,7)))),y,h if a<.97 else -1))
-    return obj('ditch',V_,[(i*mm+j,i*mm+j+1,(i+1)*mm+j+1,(i+1)*mm+j) for i in range(n-1) for j in range(mm-1)],haze(pm('dearth','red_laterite_soil_stones',.03,'#8a6a50',.9,.5),col='#c8909a',near=800,far=9000,amt=.8),None,2)
+def torn(col,amt=.55,rip=1):
+    "open desert with nine kilometers of ditch ripped through it, banks thrown up either side, a mound pushed ahead of the ship"
+    f=lambda n,a,b,p:np.concatenate([-(np.linspace(0,1,n)**p)[::-1][:-1]*a,np.linspace(0,1,n)**p*b]);X=f(110,4200,4200,2.3);Y=np.concatenate([np.linspace(-1700,-330,40)[:-1],np.linspace(-330,900,190)[:-1],900+8600*np.linspace(0,1,110)**1.9]);N=noise.noise;V_=[];Z=[]
+    for y in Y:
+        w=100*(1+.22*N(V((0,y*.006,3)))+.10*N(V((0,y*.03,5))));c=22*N(V((0,y*.0016,9)));k=ss(-230,-90,y)*rip
+        for x in X:
+            a=abs(x-c)/w*(1+.16*N(V((x*.02,y*.025,1)))+.07*N(V((x*.07,y*.08,2))));h=5*N(V((x*.004,y*.004,0)))+16*N(V((x*.0011,y*.0011,6)))*min(1,abs(x)/500)
+            if a<3:
+                r=N(V((x*.045,y*.05,4)))+.5*N(V((x*.12,y*.13,8)));q=-44*max(0,1-(a/.92)**2.4) if a<.92 else 0;b=30*math.exp(-((a-1.12)/.20)**2)*(1+.9*r);h+=(q+b+(5*r if a<1.5 else 0))*k
+            m=math.exp(-((y+250)/60)**2)*math.exp(-(x/115)**2);h+=34*rip*m*(1+.6*N(V((x*.05,y*.05,7))));V_.append((x,y,h));Z.append(a*1.0 if k>.2 or m*rip>.2 else 9)
+    n=len(X);F=[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(len(Y)-1) for j in range(n-1)];o=obj('torn',V_,F,haze(pm('dsalt','red_laterite_soil_stones',.09,'#c0a084',.9,.6),col=col,near=6000,far=12000,amt=amt),None,0);o.data.materials.append(haze(pm('dearth','rocks_ground_05' if os.path.isdir(AS+'/pbr/rocks_ground_05') else 'red_laterite_soil_stones',.12,'#8a604a',1.0,.5),col=col,near=6000,far=12000,amt=amt));me=o.data;me.polygons.foreach_set('material_index',[1 if Z[f[0]]<1.42 else 0 for f in F]);me.polygons.foreach_set('use_smooth',[True]*len(F))
+    for m in me.materials:
+        for b in [n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED']:
+            for l in list(b.inputs['Roughness'].links):m.node_tree.links.remove(l)
+            b.inputs['Roughness'].default_value=1;b.inputs['Specular IOR Level'].default_value=.03
+    return o
 def rest_(path=((0,0,58),(-.10,.10,.05)),k=120,fire=.6,B=None,smoke=1):return Wreck(lambda t:path,k,n=44,fire=fire,smoke=smoke,B=B,glow_=1)
 PINK=dict(low='#d89a94',top='#5a5a80',st=.55,e=2.4,sun_=(2.75,.05))
 def ground2(col,hole=160):
@@ -826,7 +870,7 @@ def ground2(col,hole=160):
 @shot('d28','b33-.3',K,10)
 def d28(T):
     "it dug a ditch nine kilometers long"
-    marssky(PINK['sun_'],low='#8a5a68',top='#2a3050',st=.5,energy=1.6);m=ground2('#8a5a68');[box(8000,16000,1,'#555',(s*(4000+146),4000,-.5),m=m,bev=0) for s in(-1,1)];box(294,3000,1,'#555',(0,-1700,-.5),m=m,bev=0);ditch(-190);W=rest_(((0,-60,48),(-.12,.10,.05)));C1=Cloud(64,'#a87a74',.36,3);C2=Cloud(56,'#a87a74',.34,4);mv=dolly((-520,-560,300),(-380,-640,360),(0,600,0),(0,900,0),lens=24)
+    marssky(PINK['sun_'],low='#8a5a68',top='#2a3050',st=.5,energy=1.6);torn('#8a5a68');sun((.8,.25,-.26),7,'#ffb49c');W=rest_(((0,-60,48),(-.12,.10,.05)));C1=Cloud(64,'#a87a74',.36,3);C2=Cloud(56,'#a87a74',.34,4);mv=dolly((-430,-600,250),(-330,-680,330),(60,500,0),(60,800,0),lens=22)
     def up(t,T):W(t);C1(t+9,lambda b:(-90,((b*733)%1)*1500-150,10),110,300,160,8);C2(t+9,lambda b:(90,((b*517)%1)*3500-150,10),130,340,200,9);mv(t/T,t)
     return up
 @shot('d29','b33+3.0',A,10)
@@ -844,13 +888,13 @@ def d29(T):
 @shot('d30','b33+6.4',K,10)
 def d30(T):
     "the dust went up as high as the clouds, and turned pink"
-    marssky(PINK['sun_'],low='#e0a09a',top='#5a6090',st=.7,energy=2.6);box(16000,16000,1,'#555',(0,4000,-.5),m=ground2('#e0a09a'),bev=0);W=rest_(((120,2300,40),(-.12,.10,.05)),150);C1=Cloud(70,'#e8a8a0',.62,3,.34);C2=Cloud(70,'#f0b8a4',.70,4,.32);sun((-.25,-1,-.10),2.2,'#ffb8a0');mv=dolly((-160,-40,14),(-120,0,30),(100,2300,330),(100,2300,430),lens=28)
+    marssky(PINK['sun_'],low='#e0a09a',top='#5a6090',st=.7,energy=1.5);torn('#d8948c',.7,0);W=rest_(((120,2300,40),(-.12,.10,.05)),150);C1=Cloud(70,'#f0a89c',1.0,3,.34);C2=Cloud(70,'#ffc0a8',1.15,4,.32);sun((.8,.35,-.16),4.5,'#ffac90');mv=dolly((-160,-40,14),(-120,0,30),(100,2300,330),(100,2300,430),lens=28)
     def up(t,T):
         k=.5+.5*t/T;W(t);C1(t+30,lambda b:(((b*773)%1-.5)*2600+120,2500+((b*331)%1)*500,40),330,900*k,300,26);C2(t+30,lambda b:(((b*419)%1-.5)*3400+120,2900+((b*233)%1)*700,60),420,1250*k,400,30);mv(t/T,t)
     return up
 def dawnhill(cap=True):
     "the hill at first light, pink dust hanging over everything"
-    HAZE.update(c='#d8a09c',e=.9);marssky((2.9,.07),low='#e0a49c',top='#7078a0',st=.75,energy=2.6);M=Mars(seed=5,rocks=150,clear=1.6,ridge=False);HAZE.update(c='#cfa27c',e=.75);area((-6,-8,7),(0,0,1),5,420,'#ffd0bc');return M
+    HAZE.update(c='#d8988e',e=.42);marssky((2.9,.07),low='#e0a49c',top='#7078a0',st=.75,energy=1.5);M=Mars(seed=5,rocks=150,clear=1.6,ridge=False);HAZE.update(c='#cfa27c',e=.75);area((-6,-8,7),(0,0,1),5,420,'#ffd0bc');sun((.85,.35,-.24),3.4,'#ffb294');return M
 @shot('d31','b34-.3',K,10)
 def d31(T):
     "then everything was quiet"
@@ -874,21 +918,21 @@ def d32(T):
 def d33(T):
     "I suppose we'd better go and see if anyone's hurt"
     M=dawnhill();P=Player('general','77_02',onground(M,0,0),.15,1,1,walk=False);z=P.H.h+M.h(0,0);cap=fieldcap(P.H);cup=mug();tu=Player('tunde','77_02',onground(M,1.0,1.1),-.1,3,3,walk=False);hs=headset(tu.H);an=ash(160,(5,5,3),(0,0,z-.3),r=.006,v=.2,col='#c8a8a0');area((-1.0,-1.6,z+.3),(0,0,z-.1),.6,26,'#ffe0cc');area((1.4,.9,z+.4),(0,0,z-.1),.6,40,'#ffa898');mv=dolly((-.55,-1.40,z-.12),(-.42,-1.14,z-.13),(.08,0,z-.17),lens=38)
-    def up(t,T):P(t,look=(.8,-6,z-.2),talk=float(.35<t<3.6),mouthDimple=.2,browOuterUp=.25,browInnerUp=.15);P.grab('r',(-.12,-.30,z-.52),dirn=(.5,-1,.1),curl=.85);cup.location=(-.07,-.36,z-.565);cap();tu(t,look=(-.2,0,z-.1),browInnerUp=.4);hs();an(t);mv(t/T,t)
+    def up(t,T):P(t,look=(.8,-6,z-.2),talk=float(.35<t<3.6),mouthDimple=.2,browOuterUp=.25,browInnerUp=.15);P.grab('r',(-.10,-.30,z-.40),dirn=(.5,-1,.1),curl=.85);cup.location=(-.05,-.36,z-.445);cap();tu(t,look=(-.2,0,z-.1),browInnerUp=.4);hs();an(t);mv(t/T,t)
     return up
 @shot('d34','b35~.1',K,10)
 def d34(T):
     "the wreck, quiet, in the pink dust"
-    marssky((2.75,.05),low='#e0a09a',top='#5a6090',st=.7,energy=2.6);m=ground2('#e0a09a');[box(8000,16000,1,'#555',(s*(4000+146),4000,-.5),m=m,bev=0) for s in(-1,1)];box(294,3000,1,'#555',(0,-1700,-.5),m=m,bev=0);ditch(-190);W=rest_(((0,-60,48),(-.12,.10,.05)),120,.5);C1=Cloud(60,'#e8b0a4',.55,3,.20);sun((-.25,-1,-.12),2.0,'#ffb8a0');mv=dolly((-150,-560,16),(-90,-430,20),(0,-60,62),lens=30)
+    marssky((2.75,.05),low='#e0a09a',top='#5a6090',st=.7,energy=1.5);torn('#e0a09a');sun((.8,.25,-.20),2.4,'#ffb49c');W=rest_(((0,-60,48),(-.12,.10,.05)),120,.5);C1=Cloud(60,'#e8b0a4',.55,3,.20);sun((.8,.35,-.22),4.0,'#ffac90');mv=dolly((-150,-560,16),(-90,-430,20),(0,-60,62),lens=30)
     def up(t,T):W(t);C1(t+30,lambda b:(((b*773)%1-.5)*900,250+((b*331)%1)*900,10),120,150,100,24);mv(t/T,t)
     return up
 @shot('d35','b35~2.6',A,14)
 def d35(T):
     "in the dark behind a broken window, somebody lifts his head"
-    starworld(.02);E1.lair('#3a1008');[setattr(l,'energy',0) for l in bpy.data.lights];S_=Pilot((0,1.2,-.35));K=pm('hull2','metal_plate_02',.5,'#4a3e38',.5,.5,rough=.5,metal=.7);g=np.random.default_rng(6)
+    bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value=0;E1.lair('#3a1008');[setattr(l,'energy',0) for l in bpy.data.lights];S_=Pilot((0,1.2,-.35));K=pm('hull2','metal_plate_02',.5,'#4a3e38',.5,.5,rough=.5,metal=.7);g=np.random.default_rng(6)
     for i in range(16):
         a=i/16*2*PI;r=1.32+.22*g.random();o=box(1.5,.12,1.1,'#443',(r*1.15*C(a),-.9,1.75+r*S(a)),(0,-a,0),m=K,bev=.02);o.rotation_euler=(g.uniform(-.12,.12),-a+g.uniform(-.25,.25),0)
-    r_=area((-1.4,-2.6,2.6),(0,.6,1.9),.6,10,'#ffb0a0');b=point((.9,2.4,2.4),0,'#ff3a18',.1);f=area((.25,-.9,1.1),(0,.6,1.95),.25,0,'#ffd0b8');d=dusty(130,(2.4,2.4,2),(0,-.4,1.8),r=.003,col='#ffc0b0',es=3);mv=dolly((-.10,-2.7,1.80),(-.04,-2.05,1.82),(0,.6,1.86),lens=38)
+    r_=area((-1.4,-2.6,2.6),(0,.6,1.9),.6,240,'#ffb0a0');b=point((.9,2.4,2.4),0,'#ff3a18',.1);f=area((.25,-.9,1.1),(0,.6,1.95),.25,0,'#ffd0b8');d=dusty(130,(2.4,2.4,2),(0,-.4,1.8),r=.0012,col='#ffc0b0',es=1.2);mv=dolly((-.10,-2.7,1.80),(-.04,-2.05,1.82),(0,.6,1.86),lens=38)
     def up(t,T):
-        k=ease((t-1.0)/1.3);b.data.energy=60*(.3+.7*float(noise.noise(V((t*6,0,0)))>-.1));f.data.energy=16*ss(1.0,2.0,t);th=.05*math.sin(t);S_(t,[V((.62,.0,.72)),V((-.62,.1,.70))],.2,nod=.75*(1-k),look=.35*(1-k),mouth=.25*k);d(t*.4);mv(t/T,t)
+        k=ease((t-1.0)/1.3);b.data.energy=420*(.3+.7*float(noise.noise(V((t*6,0,0)))>-.1));f.data.energy=170*ss(1.0,2.0,t);th=.05*math.sin(t);S_(t,[V((.62,.0,.72)),V((-.62,.1,.70))],.2,nod=.75*(1-k),look=.35*(1-k),mouth=.25*k);d(t*.4);mv(t/T,t)
     return up

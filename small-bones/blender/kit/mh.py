@@ -90,10 +90,16 @@ def clothmat(mh,name,tint=None,rough=.8,kind='cloth',weave=.25,sat=1,val=1):
     if n:i=nd(t,'ShaderNodeTexImage');i.image=tex(n,False);nm=nd(t,'ShaderNodeNormalMap');nm.inputs['Strength'].default_value=float(I.get('normalmapintensity',1));L(i.outputs[0],nm.inputs['Color']);no=nm.outputs[0]
     if kind=='cloth' and weave:
         b.inputs['Sheen Weight'].default_value=.25;b.inputs['Sheen Roughness'].default_value=.4;tc=nd(t,'ShaderNodeTexCoord');w=nd(t,'ShaderNodeTexNoise');w.inputs['Scale'].default_value=900;w2=nd(t,'ShaderNodeTexNoise');w2.inputs['Scale'].default_value=14;w2.inputs['Detail'].default_value=4;L(tc.outputs['Object'],w.inputs['Vector']);L(tc.outputs['Object'],w2.inputs['Vector']);a=nd(t,'ShaderNodeMath',operation='MULTIPLY_ADD');L(w2.outputs[0],a.inputs[0]);a.inputs[1].default_value=3.0;L(w.outputs[0],a.inputs[2]);bp=nd(t,'ShaderNodeBump');bp.inputs['Strength'].default_value=weave;bp.inputs['Distance'].default_value=.002;L(a.outputs[0],bp.inputs['Height']);no and L(no,bp.inputs['Normal']);no=bp.outputs[0]
-    if kind=='hair':b.inputs['Roughness'].default_value=.38;b.inputs['Anisotropic'].default_value=.6;b.inputs['Specular IOR Level'].default_value=.35
+    if kind=='hair':
+        # fine strands: long thin noise along the lock, in colour, height and shine, so it never reads as plastic
+        b.inputs['Roughness'].default_value=.58;b.inputs['Anisotropic'].default_value=.5;b.inputs['Specular IOR Level'].default_value=.22;uv=nd(t,'ShaderNodeTexCoord');mp=nd(t,'ShaderNodeMapping');mp.inputs['Scale'].default_value=STRAND;L(uv.outputs['UV'],mp.inputs[0]);z=nd(t,'ShaderNodeTexNoise');z.inputs['Scale'].default_value=1;z.inputs['Detail'].default_value=3;z.inputs['Roughness'].default_value=.7;L(mp.outputs[0],z.inputs['Vector'])
+        r_=nd(t,'ShaderNodeMapRange');L(z.outputs[0],r_.inputs[0]);r_.inputs[1].default_value=.30;r_.inputs[2].default_value=.70;r_.inputs[3].default_value=.35;r_.inputs[4].default_value=1.45;bc=b.inputs['Base Color']
+        if bc.links:mu=nd(t,'ShaderNodeVectorMath',operation='SCALE');L(bc.links[0].from_socket,mu.inputs[0]);L(r_.outputs[0],mu.inputs['Scale']);L(mu.outputs[0],bc)
+        bh=nd(t,'ShaderNodeBump');bh.inputs['Distance'].default_value=.0016;bh.inputs['Strength'].default_value=.9;L(z.outputs[0],bh.inputs['Height']);no and L(no,bh.inputs['Normal']);no=bh.outputs[0]
     if kind=='armor':b.inputs['Coat Weight'].default_value=.25;b.inputs['Coat Roughness'].default_value=.2
     if no:L(no,b.inputs['Normal'])
     return m
+STRAND=(260,5,1)
 def mhclo(p):
     H={'dir':os.path.dirname(p),'del':[],'scale':{}};B_=[];md=None
     for l in open(p,errors='ignore'):
