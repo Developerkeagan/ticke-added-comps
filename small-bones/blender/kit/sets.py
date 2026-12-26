@@ -251,3 +251,33 @@ def dust(col='#c89a74',n=10,seed=1,lum=.42,thick=.38):
             if i<len(P) and 0<=P[i][1]<=1:q,u,s=P[i];o_.hide_render=False;o_.location=q;o_.scale=(s*(.3+u),)*2+(s*(.25+.7*u),);o_.rotation_euler=(0,0,i*2.1+u);alpha(o_,thick*2*(1-u)**1.3*min(1,u*8))
             else:o_.hide_render=True
     return up
+# ---------- things that aim
+class Gun:
+    "the great cannon with a working turret: aim(point) swings and tilts it, tips() gives every barrel mouth in the world"
+    P={}
+    @classmethod
+    def parts(c,i,h,fix=None):
+        e=glb(i,h);bpy.context.view_layer.update();O=[realize(o) for o in kids(e)];rm(e);G=[[],[],[]]
+        for o in O:z=points([o])[:,2].min()/h;G[2 if z>.63 else 1 if z>.42 else 0].append(o)
+        c.P=[park(join(g,'gun%d'%k) if len(g)>1 else g[0]) for k,g in enumerate(G)];c.h=h
+        if fix:[fix(m) for m in {m for p in c.P for m in p.data.materials if m}]
+        v=np.zeros(len(c.P[2].data.vertices)*3);c.P[2].data.vertices.foreach_get('co',v);v=v.reshape(-1,3)+np.array(c.P[2].matrix_world.translation if 0 else (0,0,0));c.piv=V((0,.12*h,.77*h));f=v[v[:,1]<v[:,1].min()+.035*h];c.tip=[]
+        for sx in(-1,1):
+            a=f[f[:,0]*sx>0];zm=(a[:,2].min()+a[:,2].max())/2
+            for q in(a[a[:,2]>zm],a[a[:,2]<=zm]):c.tip.append(V(((q[:,0].min()+q[:,0].max())/2,v[:,1].min(),(q[:,2].min()+q[:,2].max())/2)))
+    def __init__(s,loc=(0,0,0),k=1,rot=0):
+        s.o=[inst(p) for p in s.P];s.k=k;s.rot=rot;s.loc=V(loc);s.y=s.p=0;s.set(0,0)
+    def set(s,yaw,pitch):
+        s.y,s.p=yaw,pitch;B=Matrix.Translation(s.loc)@Matrix.Rotation(s.rot,4,'Z')@Matrix.Scale(s.k,4);Y=B@Matrix.Rotation(yaw,4,'Z');s.M=Y@Matrix.Translation(s.piv)@Matrix.Rotation(-pitch,4,'X')@Matrix.Translation(-s.piv)
+        for o,m in zip(s.o,(B,Y,s.M)):o.matrix_world=m
+    def angles(s,at):
+        d=Matrix.Rotation(-s.rot,3,'Z')@(V(at)-(s.loc+s.piv.z*s.k*V((0,0,1))));return math.atan2(d.x,-d.y),math.atan2(d.z,math.hypot(d.x,d.y))
+    def aim(s,at,u=1,frm=(0,0)):
+        y,p=s.angles(at);s.set(frm[0]+(y-frm[0])*u,frm[1]+(p-frm[1])*u)
+    def tips(s):return [s.M@q for q in s.tip]
+def volley(R,tips,at,r,k):
+    "every barrel onto one point: R holds one ray per barrel"
+    for b,a in zip(R,tips):b(a,at,r,k)
+def face(o,at,roll=0):
+    "turn a ship so its nose points at a place"
+    d=(V(at)-V(o.location)).normalized();o.rotation_mode='QUATERNION';o.rotation_quaternion=d.to_track_quat('-Y','Z')@Matrix.Rotation(roll,3,'Y').to_quaternion()

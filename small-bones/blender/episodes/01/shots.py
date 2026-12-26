@@ -310,13 +310,40 @@ def e16(T):
     return up
 # ================= ACT TWO: THE SKARN
 FIST=lambda h=3:park(proto('e4deac74',h))
+def SHIP(h=3):
+    "the Skarn ship, turned so the open claw is the nose, centred on itself"
+    p=FIST(h);X=np.array([v.co for v in p.data.vertices]);c=(X.min(0)+X.max(0))/2;p.data.transform(Matrix.Rotation(PI/2,4,'Z')@Matrix.Translation(-V(c)));windows(p);return p
+def windows(p,col='#ffc890',sc=46,es=7,dens=.80):
+    "thousands of tiny lit windows. Nothing says size like small lights"
+    for m in p.data.materials:
+        t=m and m.node_tree;b=[n for n in t.nodes if n.type=='BSDF_PRINCIPLED'] if m else []
+        if not b or b[0].inputs['Emission Strength'].default_value>.5:continue
+        L=t.links.new;tc=nd(t,'ShaderNodeTexCoord');v=nd(t,'ShaderNodeTexVoronoi');v.inputs['Scale'].default_value=sc;L(tc.outputs['Object'],v.inputs['Vector']);a=nd(t,'ShaderNodeMath',operation='LESS_THAN');a.inputs[1].default_value=.16;L(v.outputs['Distance'],a.inputs[0]);q=nd(t,'ShaderNodeSeparateColor');L(v.outputs['Color'],q.inputs[0]);g=nd(t,'ShaderNodeMath',operation='GREATER_THAN');g.inputs[1].default_value=dens;L(q.outputs[0],g.inputs[0]);x=nd(t,'ShaderNodeMath',operation='MULTIPLY');L(a.outputs[0],x.inputs[0]);L(g.outputs[0],x.inputs[1]);y=nd(t,'ShaderNodeMath',operation='MULTIPLY');L(x.outputs[0],y.inputs[0]);y.inputs[1].default_value=es;b[0].inputs['Emission Color'].default_value=(*hx(col),1);L(y.outputs[0],b[0].inputs['Emission Strength'])
+def eye(o,s=None):
+    "where its laser comes out: the middle of the claw"
+    k=o.scale.x;return V(o.location)+o.rotation_quaternion@V((0,-.30*k,0))
+def skarn(p,n,c,spread,at,jit=2.5,s=(.8,1.2),seed=1):
+    "a fleet with every nose on the target"
+    O=fleet(p,n,c,spread,s,seed);g=np.random.default_rng(seed+99);[face(o,V(at)+V(g.normal(0,jit,3)),float(g.uniform(0,6))) for o,_ in O];return O
+RED='#ff4a22'
+class Lasers:
+    "red fire from the claws: each ship on its own beat, always from its eye to what it faces"
+    def __init__(s,ships,hit,n=6,r=.05,seed=3,beat=1.5):
+        g=np.random.default_rng(seed);s.r=r;s.b=beat;m=live('chg','#ff7a4a',30);s.L=[(ray(f'rl{i}',RED,34),sphere(1,m,(0,0,-900),16),ships[i%len(ships)],hit(i,g),i*beat/n) for i in range(n)]
+    def __call__(s,t,off=()):
+        for i,(r,c,o,h,q) in enumerate(s.L):
+            u=((t+q)%s.b)/s.b;a=eye(o);dead=o.hide_render;k=0 if dead else ss(.42,.46,u)*(1-ss(.62,.95,u));ch=0 if dead else ss(0,.42,u)*(1-ss(.46,.8,u));face(o,h);r(a,h,s.r*(.6+.8*k),k*1.1);c.location=a;c.scale=(max(.001,s.r*5*ch),)*3;alpha(c,ch)
+def ground(x,y,c=(0,0,-32.5),R=30.0):return V((x,y,c[2]+math.sqrt(R*R-(x-c[0])**2-(y-c[1])**2)))
+def battery(a,at,w=.16):
+    "four barrel mouths of a far-off cannon, seen from space"
+    d=(V(at)-V(a)).normalized();x=d.orthogonal().normalized();y=d.cross(x);return [V(a)+(x*i+y*j)*w for i in(-1,1) for j in(-1,1)]
 def fleet(p,n,c,spread,s=(.8,1.2),seed=1,rot=(0,0,0)):
     g=np.random.default_rng(seed);O=[]
     for i in range(n):O.append((inst(p,tuple(V(c)+V(g.uniform(-1,1,3)*spread)),tuple(V(rot)+V(g.normal(0,.05,3))),float(g.uniform(*s))),g.random()))
     return O
 @shot('f01','f1-.3')
 def f01(T):
-    starworld(1.2,'#2a1420',.8);p=FIST(3);O=fleet(p,26,(3,14,0),(18,22,7),seed=4,rot=(0,0,.4));o=sphere(9,planetm('gg',['#2a0e0a','#6a2414','#a8502a','#3a1410','#c87a48'],sc=1.1,turb=1.2,stretch=7),(-16,34,-6));atmo(9.15,'#ff7a40',(-16,34,-6),es=.8,sd=(1,-.6,.4));sun((-1,.6,-.4),4,'#ffd0a8');mv=dolly((0,-14,1.2),(1.4,-9,1.6),(0,10,.2),lens=30)
+    starworld(1.2,'#2a1420',.8);p=SHIP(3);O=fleet(p,26,(3,14,0),(18,22,7),seed=4,rot=(0,0,.4));o=sphere(9,planetm('gg',['#2a0e0a','#6a2414','#a8502a','#3a1410','#c87a48'],sc=1.1,turb=1.2,stretch=7),(-16,34,-6));atmo(9.15,'#ff7a40',(-16,34,-6),es=.8,sd=(1,-.6,.4));sun((-1,.6,-.4),4,'#ffd0a8');mv=dolly((0,-14,1.2),(1.4,-9,1.6),(0,10,.2),lens=30)
     def up(t,T):
         for a,q in O:a.location.y-=.0
         mv(t/T,t)
@@ -352,11 +379,10 @@ def f04(T):
     return up
 @shot('f05','f3+3.2')
 def f05(T):
-    starworld(1,'#2a1420',.6);o=sphere(10,planetm('w2',['#1c2a1c','#3a5a3a','#8a8a5a','#24403a','#c8b88a'],sc=2.2,turb=.8,stretch=1.6),(4,8,-7));atmo(10.2,'#a8e0b0',(4,8,-7),es=1.4,sd=(-1,-.5,.6));sun((1,.5,-.6),4.5);p=FIST(2.2);O=fleet(p,16,(-1,-2,3.6),(9,4,1.6),seed=9,rot=(-.9,0,.3));B=Booms(4);g=np.random.default_rng(6);R=[ray(f'r{i}','#ff5a30',18) for i in range(5)];[B.fire(.2+i*.33,V((4,8,-7))+(V((g.uniform(-7,3),-7.5,g.uniform(2,6)))).normalized()*10.1,g.uniform(.25,.6),1.6) for i in range(13)];mv=dolly((-3,-15,4.4),(-1.6,-14,4.8),(1.2,2,1.4),lens=30)
-    def up(t,T):
-        B(t)
-        for i,r in enumerate(R):a=O[i*2][0].location;k=(t*1.1+i*.37)%1;b=V((4,8,-7))+(V((-6+2.4*i,-7.5,3+.6*i))).normalized()*10;r(a,b,.035,max(0,1-k*2.4))
-        mv(t/T,t)
+    starworld(1,'#2a1420',.6);c=V((4,8,-7));o=sphere(10,planetm('w2',['#1c2a1c','#3a5a3a','#8a8a5a','#24403a','#c8b88a'],sc=2.2,turb=.8,stretch=1.6),c);atmo(10.2,'#a8e0b0',c,es=1.4,sd=(-1,-.5,.6));sun((1,.5,-.6),4.5);p=SHIP(2.2);O=skarn(p,16,(-1,-2,4.6),(9,4,1.5),(2.5,-.5,-1),2,seed=9);B=Booms(4)
+    hit=lambda i,g:c+V((-5.5+1.5*i,-6.5+.5*(i%3),4.6+.7*((i*2)%3))).normalized()*10.05
+    Z=Lasers([O[i][0] for i in(0,2,4,6,8,10,12)],hit,7,.045,beat=1.7);[B.fire(1.7*(j+.44)-q,h,.55,1.5) for r,k,s_,h,q in Z.L for j in range(-1,4)];mv=dolly((-3,-15,4.4),(-1.6,-14,4.8),(1.2,2,1.4),lens=30)
+    def up(t,T):Z(t);B(t);mv(t/T,t)
     return up
 @shot('f06','f3a',fps=8)
 def f06(T):
@@ -440,6 +466,9 @@ def g09(T):
     box(3.6,.7,.08,'#444',(0,-.42,.94),m=pbr('bench','#4a4e54',.35,.9,.6),bev=.01);p=[glb('0938591d',.1) for _ in ()];q=gltf('metal_office_desk',.7);park(q);[glb(k,h,loc=(x,-.42,.98),rot=rr) for k,h,x,rr in(('b3fe00d6',.34,-.80,.3),('a996292b',.42,.10,1),('b3fe00d6',.30,1.0,-.4))];area((0,-1.6,2.3),(0,.3,1.2),.8,60,'#ffe8c8');area((-2,2.4,2.6),(0,.3,1.3),1,140,'#ffb070');area((2.4,2,2.6),(0,.3,1.3),1,120,'#8fb8ff');mv=dolly((-1.3,-2.2,1.5),(1.0,-2.1,1.48),(0,.3,1.25),lens=40)
     def up(t,T):[a(t,pitch=.38+.08*math.sin(t*.8+i)) for i,a in enumerate(A)];mv(t/T,t,);mv.o.location.x=-1.3+2.3*t/T;look(mv.o,(0,.3,1.25))
     return up
+def town(at=[(0,0)],col='#e8a878',w=520):
+    "real blocks and streets round the base, so the cannon has something to tower over"
+    C_=city();[haze(m,col=col,near=600,far=8000,amt=.8) for m in C_.data.materials if m];return [inst(C_,(x,y,0),r,w/C_.dimensions.x) for x,y,r in at]
 def field(n=12,hz=.8,sun=(-1.1,.16),top='#4a5a80',low='#e8a878',st=.9,scale=1,**k):
     "twelve of them on a salt desert, taller than cathedrals"
     marssky(sun,low=low,top=top,st=st,energy=4.2);b=box(9000,9000,1,'#555',(0,3000,-.5),m=haze(pm('salt','red_laterite_soil_stones',.02,'#b0a494',.8,.3),col=low,near=600,far=8000,amt=.8),bev=0);p=park(proto(CAN,165));[haze(m,col=low,near=600,far=8000,amt=.8) for m in p.data.materials if m];return p
@@ -450,7 +479,7 @@ def g10(T):
     return up
 @shot('g11','g6+2.4')
 def g11(T):
-    p=field();[inst(p,(-420+(i%4)*300+(i//4)*60,(i//4)*420+(i%4)*90,0),.75) for i in range(12)];mv=dolly((-820,-640,50),(-700,-600,130),(160,420,60),lens=30)
+    p=field();town([(-560,-330,.1),(-150,-420,1.7)]);[inst(p,(-420+(i%4)*300+(i//4)*60,(i//4)*420+(i%4)*90,0),1.25) for i in range(12)];mv=dolly((-760,-640,24),(-700,-600,70),(0,200,130),lens=24)
     def up(t,T):mv(t/T,t)
     return up
 @shot('g12','g7-.3')
@@ -469,7 +498,7 @@ def g13(T):
 # ---- the day
 @shot('h01','h1-.4')
 def h01(T):
-    starworld();E,o,c=earth(30,(0,0,-34),(-.8,-.5,.35),rot=2.0,lights=1);p=FIST(3);O=fleet(p,54,(0,6,5.5),(22,16,3.2),seed=11,rot=(-.25,0,.15));mv=dolly((-9,-19,4.4),(-6,-17,5.4),(1,4,2.4),lens=28)
+    starworld();E,o,c=earth(30,(0,0,-34),(-.8,-.5,.35),rot=2.0,lights=1);p=SHIP(3);O=skarn(p,54,(0,6,7),(22,16,3.2),(-3,-22,-8),3,seed=11);big=inst(p,(5.5,1.5,6.6),0,4.6);face(big,(-6,-24,-8));O.append((big,0));mv=dolly((-9,-19,4.4),(-6,-17,5.4),(1,4,2.4),lens=28)
     def up(t,T):
         for a,q in O:a.delta_location.y=6*(1-ss(0,2.4,t))
         mv(t/T,t)
@@ -501,76 +530,76 @@ def fighter():
 def trail(p,o):pass
 @shot('h05','h3-.3',fps=8)
 def h05(T):
-    starworld();E,o,c=earth(30,(0,20,-36),(-.8,-.6,.35),rot=2.4);p=FIST(3);a=inst(p,(0,0,0),(-.1,0,.35),2.6);O=fleet(p,9,(4,26,4),(24,12,6),seed=12,rot=(-.1,0,.3));f=fighter();d=V((-.32,-1,-.10)).normalized()
+    starworld();E,o,c=earth(30,(0,20,-36),(-.8,-.6,.35),rot=2.4);p=SHIP(3);a=inst(p,(0,.8,3.7),0,3.7);face(a,(-5,-14,2.2));O=skarn(p,9,(4,26,5),(24,12,6),(-5,-14,0),3,seed=12);f=fighter();d=V((-.32,-1,-.10)).normalized()
     def fn(t,k):
         t0=.4+k[0]*3.6;u=t-t0
         if u<0:return None
         r=.35+1.7*k[1]+u*(.6+1.6*k[2]);an=k[3]*6.3+u*.4;return V((-.3,-3.6,3.3))+d*(u*(3.2+u*2.2))+V((r*C(an),0,r*S(an)*.7))
-    s=swarm(f,150,fn,3,1.0);l=point((-.3,-3,3.4),0,'#ff6a30',.5);sun((.5,.6,-.6),1.5,'#ffd0b0');mv=dolly((-6.5,-13,4.6),(-5,-14.5,4.0),(0,-2,3.2),lens=30)
+    s=swarm(f,420,fn,3,.36);l=point((-.3,-3,3.4),0,'#ff6a30',.5);sun((.5,.6,-.6),1.5,'#ffd0b0');mv=dolly((-6.5,-13,4.6),(-5,-14.5,4.0),(0,-2,3.2),lens=30)
     def up(t,T):s(t);l.data.energy=5000*ss(.1,1,t);mv(t/T,t)
     return up
 @shot('h06','h3+3.4',fps=8)
 def h06(T):
-    starworld();E,o,c=earth(30,(0,0,-32.5),(-.7,-.6,.3),rot=2.8);p=FIST(3);O=fleet(p,34,(0,34,6),(34,18,4),seed=13,rot=(-.2,0,.1));f=fighter();fn=lambda t,k:V(((k[0]-.5)*34+1.2*S(t*1.4+k[3]*9),34-(t*9+k[1]*44)%46,2.4+k[2]*4.2-(.03*t)+.5*S(t*1.7+k[4]*8)));s=swarm(f,520,fn,5,.9);mv=dolly((-2,-13,3.8),(2,-12,3.4),(0,8,2.8),lens=26)
-    def up(t,T):s(t);mv(t/T,t,);look(mv.o,(0,8,2.8),.12*math.sin(t*.8))
+    starworld();E,o,c=earth(30,(0,0,-32.5),(-.7,-.6,.3),rot=2.8);p=SHIP(3);O=skarn(p,34,(0,34,7),(34,18,4),(0,-14,-6),3,(1.1,2.6),13);Z=Lasers([O[i][0] for i in range(6)],lambda i,g:ground(-9+3.6*i,4+(i%3)*2),6,.05);f=fighter();fn=lambda t,k:V(((k[0]-.5)*34+1.2*S(t*1.4+k[3]*9),34-(t*9+k[1]*44)%46,2.4+k[2]*4.2-(.03*t)+.5*S(t*1.7+k[4]*8)));s=swarm(f,700,fn,5,.5);mv=dolly((-2,-13,3.8),(2,-12,3.4),(0,8,2.8),lens=26)
+    def up(t,T):s(t);Z(t);mv(t/T,t,);look(mv.o,(0,8,2.8),.12*math.sin(t*.8))
     return up
-@shot('h07','h4-1.6',fps=6)
+@shot('h07','h4-1.6',fps=12)
 def h07(T):
-    p=field(sun=(2.6,.05),low='#b87860',top='#1c2440',st=.4);c=inst(p,(0,0,0),.55);[inst(p,(-330+i*170,500+i*260,0),.6) for i in range(8)];l=point((60,-150,130),0,'#6fc8ff',14);m=live('cg','#8fdcff',26);G=[sphere(8,m,(0,0,-9000),24) for _ in range(4)];X=[];M_=Matrix.Rotation(.55,3,'Z')
-    for x,z in((-37,117),(-37,150),(34,117),(34,150)):X.append(M_@V((x,-92,z)))
-    mv=dolly((250,-330,8),(215,-300,14),(6,-20,112),lens=30)
+    p=field(sun=(2.6,.05),low='#b87860',top='#1c2440',st=.4);Gun.parts(CAN,165,lambda m:haze(m,col='#b87860',near=600,far=8000,amt=.8));at=V((560,-1500,1150));c=Gun((0,0,0),1.35,.55);W=[Gun((-520+i*420,900+i*420,0),1.35,.3) for i in range(6)];town([(-60,-330,.1),(480,-150,1.3)],'#b87860');l=point((60,-150,130),0,'#6fc8ff',20);m=live('cg','#8fdcff',26);G=[sphere(7,m,(0,0,-9000),24) for _ in range(4)];mv=dolly((-95,-560,22),(-70,-530,30),(10,0,150),(20,0,172),lens=24)
     def up(t,T):
-        k=ss(.4,T-.4,t)
-        for g,x in zip(G,X):g.location=x;g.scale=(.2+.95*k*(.92+.08*math.sin(t*17)),)*3;alpha(g,k)
-        l.data.energy=6e7*k*k;mv(t/T,t)
+        u=ease(t/1.35);c.aim(at,u,(-1.25,-.02));k=ss(1.0,T-.3,t)
+        for i,w in enumerate(W):w.aim(at,ease((t-.10-.05*i)/1.35),(-1.25,-.02))
+        for g,x in zip(G,c.tips()):g.location=x;g.scale=(.2+2.2*k*(.92+.08*math.sin(t*17)),)*3;alpha(g,k)
+        l.location=sum(c.tips(),V())/4+V((0,-30,0));l.data.energy=1.5e7*k*k;mv(t/T,t)
     return up
 @shot('h08','h4+.75',fps=12)
 def h08(T):
-    p=field(sun=(2.6,.05),low='#b87860',top='#1c2440',st=.4);I=[(-250+i*190+(i%2)*50,i*300) for i in range(8)];[inst(p,(x,y,0),.45) for x,y in I];R=[ray(f'b{i}','#8fdcff',40) for i in range(8)];L=[point((x+30,y-120,230),0,'#8fdcff',30) for x,y in I[:4]];mv=dolly((-420,-640,16),(-400,-600,22),(150,300,230),lens=24,shake=.0)
+    p=field(sun=(2.6,.05),low='#b87860',top='#1c2440',st=.4);Gun.parts(CAN,165,lambda m:haze(m,col='#b87860',near=600,far=8000,amt=.8));I=[(-200+i*330+(i%2)*60,i*430) for i in range(8)];at=V((2700,1650,1750));W=[Gun((x,y,0),1.05) for x,y in I];town([(-330,-330,.2),(280,-200,1.4)],'#b87860');[w.aim(at) for w in W];q=SHIP(1500);[haze(m,col='#4a3038',near=500,far=9000,amt=.72) for m in q.data.materials if m];a=inst(q,at);face(a,(-250,-100,60));Q=[inst(q,at+V(d),0,k) for d,k in(((-2300,1500,500),.9),((1500,2600,-300),1.1),((-600,3600,700),1.0))];[face(o,(300,0,0)) for o in Q]
+    R=[[ray(f'b{i}{j}','#8fdcff',40) for j in range(4)] for i in range(8)];L=[point((x+90,y-60,290),0,'#8fdcff',40) for x,y in I[:4]];B=Booms(5);[B.fire(.16+.21*i,at+V((170*S(i*2),-260,170*C(i*3))),200+45*i,1.6) for i in range(8)];B.fire(1.75,at,1250,2.6);red=ray('rr',RED,40);mv=dolly((-560,-760,16),(-535,-725,26),(560,480,430),lens=22)
     def up(t,T):
-        for i,(r,(x,y)) in enumerate(zip(R,I)):
-            u=t-.12-.21*i;k=0 if u<0 else math.exp(-((u%1.55))*1.9);a=V((x+45,y-85,150));r(a,a+V((900,-300,3800)),2.0+5*k,k*1.2)
-            if i<4:L[i].data.energy=1.6e8*k
-        s=max(0,.6-(t%1.55))*3.2;mv(t/T,t);mv.o.location+=V((noise.noise(V((t*19,0,0))),0,noise.noise(V((0,t*19,0)))))*s*2
+        B(t)
+        for i,w in enumerate(W):
+            u=t-.12-.21*i;k=0 if u<0 else math.exp(-(u%1.55)*1.9);volley(R[i],w.tips(),at,2.2+4.2*k,k*1.2)
+            if i<4:L[i].data.energy=1.5e8*k
+        k=ss(.05,.15,t)*(1-ss(.35,.7,t));red(eye(a)+V((0,0,0)),(700,1300,0),14*k+.1,k);a.hide_render=t>2.0;s=max(0,.6-(t%1.55))*3.2;mv(t/T,t);mv.o.location+=V((noise.noise(V((t*19,0,0))),0,noise.noise(V((0,t*19,0)))))*s*2
     return up
-def battle(seed,cam_,at,beams,booms,n=360,lens=28,speed=9,big=True,rot=2.8,look2=None):
-    starworld();E,o,c=earth(30,(0,0,-32.5),(-.7,-.6,.3),rot=rot);p=FIST(3);g=np.random.default_rng(seed);O=fleet(p,26,(0,26,6),(30,16,4),seed=seed,rot=(-.2,0,.1));f=fighter();fn=lambda t,k:V(((k[0]-.5)*34+1.6*S(t*1.8+k[3]*9),30-(t*speed+k[1]*44)%46,1.6+k[2]*5+.8*S(t*2.1+k[4]*8)));s=swarm(f,n,fn,seed,.9);B=Booms(seed);T_=6;[B.fire(g.uniform(0,T_),(g.uniform(-13,13),g.uniform(-4,24),g.uniform(1.5,8)),g.uniform(.35,1.1),g.uniform(.8,1.5)) for _ in range(booms)]
-    if big:[B.fire(.6+1.1*i,tuple(O[i][0].location+V((0,0,1.4))),3.4,2.6) for i in range(4)]
-    R=[(ray(f'b{i}','#9fe0ff',34),V((g.uniform(-16,16),g.uniform(-2,22),-6)),V((g.uniform(-14,14),g.uniform(6,34),22)),g.random()) for i in range(beams)];l=[point((0,8,5),0,'#ffa060',2),point((-8,14,6),0,'#9fe0ff',2)];mv=dolly(*cam_,at,look2,lens=lens)
+def battle(seed,cam_,at,beams,booms,n=360,lens=28,speed=9,rot=2.8,look2=None):
+    "cannons on the ground pick a ship, four beams meet on it, it burns. The ships face us and answer in red"
+    starworld();E,o,c=earth(30,(0,0,-32.5),(-.7,-.6,.3),rot=rot);p=SHIP(3);g=np.random.default_rng(seed);O=[a for a,_ in skarn(p,24,(0,24,7.5),(27,14,3.2),(0,-6,-8),3,(1.0,2.3),seed)];O.sort(key=lambda a:a.location.y);O[-1].scale=O[-2].scale=(4.2,)*3;f=fighter();fn=lambda t,k:V(((k[0]-.5)*34+1.6*S(t*1.8+k[3]*9),30-(t*speed+k[1]*44)%46,1.6+k[2]*5+.8*S(t*2.1+k[4]*8)));s=swarm(f,n,fn,seed,.42);B=Booms(seed);[B.fire(g.uniform(0,5),(g.uniform(-13,13),g.uniform(-2,24),g.uniform(1.5,8)),g.uniform(.25,.6),g.uniform(.8,1.3)) for _ in range(booms)]
+    hit=[(.15+.5*j,O[j]) for j in range(beams)];V_=[]
+    for j,(t0,a) in enumerate(hit):site=ground((-7,6,-1,10,-11)[j%5],(5,7,8,6,8)[j%5]);V_.append((t0,a,battery(site,a.location),[ray(f'b{j}{i}','#9fe0ff',34) for i in range(4)]));B.fire(t0+.08,a.location,.9*a.scale.x,1.2);B.fire(t0+.42,a.location,2.7*a.scale.x,2.2)
+    Z=Lasers(O[beams:beams+7],lambda i,g:ground(-10+3.3*i,3+(i%3)*2.2),7,.045,seed);l=[point((0,8,5),0,'#ffa060',2),point((-8,14,6),0,'#9fe0ff',2)];mv=dolly(*cam_,at,look2,lens=lens)
     def up(t,T):
-        s(t);B(t);K=0
-        for r,a,b,q in R:
-            k=math.exp(-((t+q*1.4)%1.4)*2.4);sw=V((3*math.sin(t*.8+q*9),0,0));r(a+sw,b+sw*2,.05+.16*k,k);K=max(K,k)
-        l[0].data.energy=9000*(.5+.5*noise.noise(V((t*7,0,0))));l[1].data.energy=9000*K
-        for i in range(4):O[i][0].hide_render=t>1.5+1.1*i
-        mv(t/T,t)
+        s(t);B(t);Z(t);K=0
+        for t0,a,tp,R in V_:u=t-t0;k=0 if u<0 else math.exp(-max(0,u-.25)*4.5);volley(R,tp,a.location,.03+.05*k,k);K=max(K,k);a.hide_render=u>.75
+        l[0].data.energy=9000*(.5+.5*noise.noise(V((t*7,0,0))));l[1].data.energy=9000*K;mv(t/T,t)
     return up
 @shot('h09','h4+4.2',fps=12)
-def h09(T):return battle(21,((-3,-14,3.0),(1,-11,4.4)),(0,10,3.6),6,46)
+def h09(T):return battle(21,((-3,-14,3.0),(1,-11,4.4)),(0,10,3.6),7,22)
 @shot('h10','h4+7.4',fps=12)
 def h10(T):
-    starworld();E,o,c=earth(30,(0,0,-32.5),(-.7,-.6,.3),rot=3.3);p=FIST(3);a=inst(p,(0,5,2.2),(-.1,.2,.5),2.6);f=fighter();fn=lambda t,k:V(((k[0]-.5)*24,22-(t*8+k[1]*40)%40,1+k[2]*7));s=swarm(f,150,fn,8,1);B=Booms(9);[B.fire(1.0+.28*i,(-1.6+.9*i,3.2-.5*(i%3),4.2+1.1*math.sin(i*2.1)),1.0+.5*i*.4,1.9) for i in range(8)];B.fire(2.9,(0,3,5),7.5,3.2);r=ray('big','#9fe0ff',50);l=point((0,0,6),0,'#ffa860',2);mv=dolly((-9,-11,3.2),(-7.6,-12.6,3.6),(0,4,4.8),lens=30)
+    starworld();E,o,c=earth(30,(0,0,-32.5),(-.7,-.6,.3),rot=3.3);p=SHIP(3);a=inst(p,(0,5,5.4),0,3.4);face(a,(-9,-12,.5));H_=(-6,-9,-6);f=fighter();fn=lambda t,k:V(((k[0]-.5)*24,22-(t*8+k[1]*40)%40,1+k[2]*7));s=swarm(f,320,fn,8,.30);B=Booms(9);[B.fire(1.0+.28*i,(-1.6+.9*i,3.2-.5*(i%3),4.2+1.1*math.sin(i*2.1)),1.0+.5*i*.4,1.9) for i in range(8)];B.fire(2.9,(0,3,5),7.5,3.2);R=[ray(f'big{i}','#9fe0ff',44) for i in range(4)];red=ray('red',RED,44);cg=sphere(1,live('cg','#ff7a4a',30),(0,0,0),24);l=point((0,0,6),0,'#ffa860',2);mv=dolly((-9,-11,3.2),(-7.6,-12.6,3.6),(0,4,4.8),lens=30)
     def up(t,T):
-        s(t);B(t);k=ss(.5,.62,t)*(1-ss(1.5,1.9,t));r((-5,-14,-8),(3.4,18,13.5),.34*k+.01,k);l.data.energy=3e4*math.exp(-abs(t-3.2)*1.3);a.hide_render=t>3.5;mv(t/T,t);q=max(0,1-abs(t-3.1))*.25;mv.o.location+=V((noise.noise(V((t*21,0,0))),0,noise.noise(V((0,t*21,0)))))*q
+        s(t);B(t);e_=eye(a);k=ss(.35,.40,t)*(1-ss(.62,.85,t));q=ss(0,.35,t)*(1-ss(.5,.85,t));red(e_,(-3,-16,-7),.16*k+.01,k);cg.location=e_;cg.scale=(.01+.55*q,)*3;alpha(cg,q);k=ss(.9,.98,t)*(1-ss(1.7,2.1,t));volley(R,battery(H_,e_,.75),e_,.10*k+.01,k);l.data.energy=3e4*math.exp(-abs(t-3.2)*1.3);a.hide_render=t>3.5;mv(t/T,t);q=max(0,1-abs(t-3.1))*.25;mv.o.location+=V((noise.noise(V((t*21,0,0))),0,noise.noise(V((0,t*21,0)))))*q
     return up
 @shot('h11','h4+11.2',fps=12)
 def h11(T):
-    starworld();E,o,c=earth(30,(0,0,-32.5),(-.7,-.6,.3),rot=2.8);f=fighter();h=inst(f,(0,0,0),0,2.2);fn=lambda t,k:V(((k[0]-.5)*22,3+18*k[1]-t*.5,1+k[2]*6));s=swarm(f,120,fn,31,1);B=Booms(12);g=np.random.default_rng(5);[B.fire(.2+.17*i,(g.uniform(-6,6),g.uniform(5,16),g.uniform(2,6)),g.uniform(.5,1.3),1.2) for i in range(22)];R=[ray(f'b{i}','#9fe0ff',40) for i in range(4)];l=point((0,3,5),0,'#9fe0ff',1);mv=dolly((.3,-4.6,3.8),(-.2,-4.4,3.7),(0,6,3.4),lens=30)
+    starworld();E,o,c=earth(30,(0,0,-32.5),(-.7,-.6,.3),rot=2.8);f=fighter();h=inst(f,(0,0,0),0,2.2);fn=lambda t,k:V(((k[0]-.5)*22,3+18*k[1]-t*.5,1+k[2]*6));s=swarm(f,220,fn,31,.6);B=Booms(12);g=np.random.default_rng(5);[B.fire(.2+.17*i,(g.uniform(-6,6),g.uniform(5,16),g.uniform(2,6)),g.uniform(.5,1.3),1.2) for i in range(22)];p=SHIP(3);D=[inst(p,q,0,2.2) for q in((-6.5,17,6.6),(5.6,19,7.0),(-1.2,24,8.4),(9,24,5.2))];[face(q,(0,-4,1)) for q in D];R=[[ray(f'b{i}{j}','#9fe0ff',36) for j in range(4)] for i in range(4)];Z=Lasers(D,lambda i,g:ground(-6+4*i,6),4,.05,beat=1.6);l=point((0,3,5),0,'#9fe0ff',1);mv=dolly((.3,-4.6,3.8),(-.2,-4.4,3.7),(0,6,3.4),lens=30)
     def up(t,T):
-        s(t);B(t);p=V((.9*math.sin(t*1.7),.0,3.2+.35*math.sin(t*2.3)));h.location=p;h.rotation_euler=(.1*C(t*2.3),.6*math.cos(t*1.7),PI)
-        for i,r in enumerate(R):k=math.exp(-((t+.37*i)%1.5)*2.6);x=(-3,2.6,-1.4,4.2)[i];r((x,1+2*i,-8),(x+1.5,6+2*i,16),.05+.14*k,k)
+        s(t);B(t);Z(t);p=V((.9*math.sin(t*1.7),.0,3.2+.35*math.sin(t*2.3)));h.location=p;h.rotation_euler=(.1*C(t*2.3),.6*math.cos(t*1.7),PI)
+        for i,r in enumerate(R):k=math.exp(-((t+.37*i)%1.5)*2.6);x=(-3,2.6,-1.4,4.2)[i];volley(r,battery((x,2+2*i,-6),D[i].location),D[i].location,.03+.05*k,k)
         l.data.energy=2500*max(math.exp(-((t+.37*i)%1.5)*2.6) for i in range(4));mv(t/T,t);mv.o.location+=V((.3*math.sin(t*1.7),0,.12*math.sin(t*2.3)));look(mv.o,(0,6,3.4),.16*math.sin(t*1.7))
     return up
 @shot('h12','h4+14.6',fps=12)
-def h12(T):return battle(44,((9,-16,9),(5,-13,8)),(-1,9,3.2),9,80,n=260,rot=3.6)
+def h12(T):return battle(44,((9,-16,9),(5,-13,8)),(-1,9,3.2),9,34,n=260,rot=3.6)
 @shot('h13','h4+17.8',fps=8)
 def h13(T):
     M=night(1.0);P=[]
     for i,(n,x,y,r) in enumerate((('worker2',-.7,0,PI-.1),('girl',.05,-.1,PI),('worker',.85,.1,PI+.15))):H=who(n);H.stand();H.rig.location=(x,y,0);H.rig.rotation_euler=(0,0,r);P.append(Act(H,i))
-    B=Booms(6);g=np.random.default_rng(8);[B.fire(g.uniform(-.6,5),(g.uniform(-60,60),110,g.uniform(28,70)),g.uniform(3,11),g.uniform(1.4,2.6)) for _ in range(34)];R=[ray(f'b{i}','#9fe0ff',26) for i in range(5)];l=area((0,30,30),(0,0,1.4),16,0,'#ffb070');area((0,-4,3),(0,0,1.4),2,20,'#7f9fd0');mv=dolly((.2,-3.4,1.25),(.1,-3.0,1.2),(.1,8,3.4),lens=26)
+    B=Booms(6);g=np.random.default_rng(8);[B.fire(g.uniform(-.6,5),(g.uniform(-60,60),110,g.uniform(28,70)),g.uniform(3,11),g.uniform(1.4,2.6)) for _ in range(34)];p=SHIP(3);D=[inst(p,q,0,20) for q in((-52,150,58),(14,140,78),(74,160,62))];[face(q,(0,20,4)) for q in D];R=[[ray(f'b{i}{j}','#9fe0ff',22) for j in range(4)] for i in range(5)];Z=Lasers(D,lambda i,g:V((-30+32*i,112,0)),3,.4,beat=2.0);l=area((0,30,30),(0,0,1.4),16,0,'#ffb070');area((0,-4,3),(0,0,1.4),2,20,'#7f9fd0');mv=dolly((.2,-3.4,1.25),(.1,-3.0,1.2),(.1,8,3.4),lens=26)
     def up(t,T):
-        [a(t,pitch=-.42) for a in P];B(t);K=0
-        for i,r in enumerate(R):k=math.exp(-((t+.31*i)%1.6)*1.8);K=max(K,k);r((-50+25*i,120,0),(-30+25*i,130,160),.35+.6*k,k)
+        [a(t,pitch=-.42) for a in P];B(t);Z(t);K=0
+        for i,r in enumerate(R):k=math.exp(-((t+.31*i)%1.6)*1.8);K=max(K,k);q=D[(0,0,1,2,2)[i]].location;volley(r,battery((-50+25*i,118,1),q,1.6),q,.18+.25*k,k)
         l.data.energy=26000*(.5+K);mv(t/T,t)
     return up
 @shot('h14','h5+.4')
@@ -600,20 +629,20 @@ def h17(T):
     starworld();E,o,c=earth(30,(-6,22,-34),(1,-.4,.3),rot=1.0);p=FIST(3);a=inst(p,(0,0,0),(.3,.5,.9),2.0);g=np.random.default_rng(3);f=fighter();O=[(inst(f,tuple(V((g.uniform(-9,9),g.uniform(-4,14),g.uniform(-3,7)))),tuple(g.uniform(0,6,3)),g.uniform(.4,1)),V(g.normal(0,.12,3))) for _ in range(40)];H=[glb('781e531c',.5,loc=(-5.5+1.3*i,-5.6-.7*i,1.0+.5*i),rot=2.4) for i in range(3)];l=point((0,-1,3),200,'#ff5a30',.3);mv=dolly((-7,-11,2.6),(-5,-10.6,3.0),(0,0,3.0),lens=32)
     def up(t,T):a.rotation_euler=(.3+t*.02,.5,.9+t*.03);[setattr(o_.rotation_euler,'x',v.x*t*4) for o_,v in O];l.data.energy=260*(noise.noise(V((t*9,0,0)))>.05);[setattr(h,'location',h.location+V((.008,.02,.004))) for h in H];mv(t/T,t)
     return up
-def dock(h=9,light=1):
+def dock(h=9,light=1,w=0):
     "the captured warship, indoors"
-    shed(16,30,16,light);p=proto('e4deac74',h);p.rotation_euler=(0,0,.45);K=pbr('gan','#a87420',.45,.6,.6);[beam((x,y,0),(x,y,h*.9),.22,.22,'#a80',K,.01) for x in(-h*.8,h*.8) for y in(-3,3)];[beam((-h*.8,y,h*.9),(h*.8,y,h*.9),.25,.3,'#a80',K,.01) for y in(-3,3)];area((-8,-9,9),(0,0,4),4,2600*light,'#ffe4c0');area((9,6,10),(0,0,4),4,3800*light,'#9fc4ff');return p
+    shed(16,30,16,light) if not w else shed(19,w,34,light);p=proto('e4deac74',h);p.rotation_euler=(0,0,.45);K=pbr('gan','#a87420',.45,.6,.6);[beam((x,y,0),(x,y,h*.9),.22,.22,'#a80',K,.01) for x in(-h*.8,h*.8) for y in(-3,3)];[beam((-h*.8,y,h*.9),(h*.8,y,h*.9),.25,.3,'#a80',K,.01) for y in(-3,3)];area((-8,-9,9),(0,0,4),4,2600*light,'#ffe4c0');area((9,6,10),(0,0,4),4,3800*light,'#9fc4ff');return p
 @shot('h18','h8-.3')
 def h18(T):
-    dock();W=who('wanjiru');W.stand();W.rig.location=(-.5,-8.6,0);W.rig.rotation_euler=(0,0,PI);R=who('reyes');R.stand();R.rig.location=(.45,-8.5,0);R.rig.rotation_euler=(0,0,PI+.1);A=[Act(W,1),Act(R,2)];mv=dolly((-.3,-11.6,1.35),(-.1,-10.9,1.45),(0,0,3.8),lens=26)
+    dock(22,2.4,60);W=who('wanjiru');W.stand();W.rig.location=(-.5,-24.6,0);W.rig.rotation_euler=(0,0,PI);R=who('reyes');R.stand();R.rig.location=(.45,-24.5,0);R.rig.rotation_euler=(0,0,PI+.1);A=[Act(W,1),Act(R,2)];mv=dolly((-.9,-29.4,1.2),(-.5,-28.4,1.3),(0,0,9.4),lens=20)
     def up(t,T):A[0](t,pitch=-.3,yaw=.2*ss(1,2.4,t));A[1](t,pitch=-.25);mv(t/T,t)
     return up
 # ================= ACT THREE: WE LEAVE HOME
 @shot('i01','i1-.3',fps=6)
 def i01(T):
-    dock();S=[sparks((-3.2,-3.2,5.6),60,1,dirn=(-.3,-1,.1),r=.02,sp=4.5),sparks((2.6,-2.9,3.0),60,2,dirn=(.4,-1,.2),r=.02,sp=4),sparks((.2,-3.4,7.2),50,3,dirn=(0,-1,.1),r=.02,sp=4)];P=[]
-    for i,(n,x,y,r) in enumerate((('worker',-3.4,-6.2,2.8),('worker2',2.2,-6.0,-2.7),('worker3',.6,-7.2,3.0))):H=who(n);H.stand();H.rig.location=(x,y,0);H.rig.rotation_euler=(0,0,r);P.append(Act(H,i))
-    K=pbr('gan2','#a87420',.45,.6,.6);[beam((x,-4.6,0),(x,-4.6,7),.12,.12,'#a80',K,.01) for x in(-5,-2,1,4)];[box(9.4,1.2,.10,'#a80',(-.5,-4.6,z),m=K,bev=0) for z in(2.4,4.8)];mv=dolly((-7,-15,5.2),(-3.5,-14.4,4.2),(0,0,4.0),lens=26)
+    dock(22,1.7,60);S=[sparks((-7.6,-8.4,13),60,1,dirn=(-.3,-1,.1),r=.05,sp=7),sparks((6,-8,7.0),60,2,dirn=(.4,-1,.2),r=.05,sp=7),sparks((.5,-9,17),50,3,dirn=(0,-1,.1),r=.05,sp=7)];P=[]
+    for i,(n,x,y,r) in enumerate((('worker',-4.4,-20.2,2.8),('worker2',2.6,-19,-2.7),('worker3',-.6,-21.5,3.0))):H=who(n);H.stand();H.rig.location=(x,y,0);H.rig.rotation_euler=(0,0,r);P.append(Act(H,i))
+    K=pbr('gan2','#a87420',.45,.6,.6);[beam((x*2.4,-12,0),(x*2.4,-12,17),.22,.22,'#a80',K,.01) for x in(-5,-2,1,4)];[box(22,2,.18,'#a80',(-1.2,-12,z),m=K,bev=0) for z in(5.5,11)];mv=dolly((-9,-31,3.4),(-5,-30,2.6),(0,0,9.2),lens=22)
     def up(t,T):[s(t,1 if noise.noise(V((t*1.3,i*7,0)))>-.2 else 0) for i,s in enumerate(S)];[a(t,pitch=-.25) for a in P];mv(t/T,t)
     return up
 @shot('i02','i1+4.7',fps=6)
@@ -622,8 +651,15 @@ def i02(T):
     def up(t,T):S(t,1 if t%1.9>.3 else 0);a(t);b(t,pitch=-.12);mv(t/T,t)
     return up
 SH=dict(a='bbbcc8c6',b='781e531c',c='666833e1')
+def hybrid(L=1.0):
+    "what we built from theirs: the Skarn claw in white plate and blue light, closed round a human hull"
+    p=proto('e4deac74',1);X=np.array([v.co for v in p.data.vertices]);c=(X.min(0)+X.max(0))/2;p.data.transform(Matrix.Translation((0,-.02,0))@Matrix.Diagonal((.66,.95,.66,1))@Matrix.Rotation(PI/2,4,'Z')@Matrix.Translation(-V(c)));bm=bmesh.new();bm.from_mesh(p.data);bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.y>.10 or(v.co.y>-.02 and math.hypot(v.co.x,v.co.z)>.17)],context='VERTS');bm.to_mesh(p.data);bm.free()
+    for m,(bc,mt,ro) in zip(p.data.materials,(('#0a1a2a',.2,.4),('#15181d',.8,.4),('#c8641c',.5,.4),('#d4d8dc',.45,.42))):
+        b=[n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs;b['Base Color'].default_value=(*hx(bc),1);b['Metallic'].default_value=mt;b['Roughness'].default_value=ro;b['Emission Color'].default_value=(*hx('#4fb4ff'),1);b['Emission Strength'].default_value=2.2 if bc=='#0a1a2a' else 0
+    windows(p,'#bfe4ff',130,5,.82);q=proto(SH['a'],1);P=points([q]);d=P.max(0)-P.min(0);c=(P.max(0)+P.min(0))/2;q.data.transform(Matrix.Translation((0,.10,0))@Matrix.Scale(1.0/max(d),4)@Matrix.Translation(-V(c)));o=join([p,q],'hybrid');o.data.transform(Matrix.Scale(L,4));return park(o)
 def ship(k,L=1.0):
     "a human ship, nose to -Y, L long, engines lit"
+    if k=='h':return hybrid(L)
     p=proto(SH[k],1);P=points([p]);d=P.max(0)-P.min(0);c=(P.max(0)+P.min(0))/2;q=Matrix.Scale(L/max(d[0],d[1]),4)@Matrix.Rotation(-PI/2 if d[0]>d[1]*1.15 else 0,4,'Z')@Matrix.Translation(-V(c));p.data.transform(q);[regrade_m(m,sat=.8,val=1.1) for m in p.data.materials if m];return park(p)
 def flame(o,L,col='#8fd0ff',w=.05,es=30):
     "engine glow at the stern"
@@ -661,7 +697,7 @@ def i06(T):
     def up(t,T):
         [setattr(o,'rotation_euler',(t*(.6+.3*i),t*(.9-.5*i),i)) for i,o in enumerate(R)];P[0](t,talk=float(t<T*.55),yaw=.35,pitch=.12,mouthSmile=.3);P[1](t,yaw=-.2,pitch=.1,mouthSmile=.35*ss(2,3,t));P[2](t,yaw=.1,pitch=.1);l.data.energy=130*(.8+.2*math.sin(t*7));mv(t/T,t)
     return up
-def armada(n,seed,c,spread,L=(1.0,2.2),keys='abc'):
+def armada(n,seed,c,spread,L=(1.0,2.2),keys='h'):
     P={k:ship(k,1) for k in keys};g=np.random.default_rng(seed);O=[]
     for i in range(n):k=keys[i%len(keys)];s=float(g.uniform(*L));o=inst(P[k],tuple(V(c)+V(g.uniform(-1,1,3)*spread)),0,s);O.append((o,flame(o,1),g.random(4)))
     return O
@@ -693,13 +729,25 @@ def tunnel(n=220,seed=2):
     return up
 @shot('i09','i5+3.6',fps=12)
 def i09(T):
-    starworld(.1);W=tunnel();p=ship('a',1.6);O=[inst(p,(x,y,z),(0,0,PI)) for x,y,z in((0,0,0),(-2.4,3.2,.6),(2.8,4.4,-.4),(-.6,7,1.3))];F=[flame(o,1) for o in O];area((0,14,2),(0,0,0),5,900,'#a8d4ff');area((-4,-6,4),(0,0,0),3,220,'#ffe0c0');mv=dolly((-1.6,-4.4,1.3),(1.4,-4.6,1.0),(0,6,.2),lens=28)
+    starworld(.1);W=tunnel();p=ship('h',1.6);O=[inst(p,(x,y,z),(0,0,PI)) for x,y,z in((0,0,0),(-2.4,3.2,.6),(2.8,4.4,-.4),(-.6,7,1.3))];F=[flame(o,1) for o in O];area((0,14,2),(0,0,0),5,900,'#a8d4ff');area((-4,-6,4),(0,0,0),3,220,'#ffe0c0');mv=dolly((-1.6,-4.4,1.3),(1.4,-4.6,1.0),(0,6,.2),lens=28)
     def up(t,T):
         W(t)
         for i,o in enumerate(O):o.delta_location=(.10*math.sin(t*1.3+i),0,.07*math.sin(t*1.7+i*2));o.rotation_euler=(0,.10*math.sin(t*1.1+i*2),PI)
         mv(t/T,t)
     return up
-@shot('i10','i5+7.4')
+@shot('i09b','i5+7.4',fps=12)
+def i09b(T):
+    "what we built from their ship, used on them"
+    starworld(1.2,'#2a1420',.8);sun((.8,.9,-.5),4.5,'#ffe8d0');area((-6,-9,5),(0,0,1),5,900,'#a8d4ff');q=ship('h',1);H=[inst(q,l,0,k) for l,k in(((-2.5,-1.8,1.3),4.2),((4.4,1.2,2.9),3.8),((-7.6,3.4,4.4),3.8),((1.6,4.2,-.9),3.6))];p=SHIP(3);D=[inst(p,l,0,k) for l,k in(((1.2,26,5.0),2.8),((10.5,33,8.5),2.8),((-10,33,9.0),2.8),((14,38,.4),2.6))];[face(o,H[0].location) for o in D];[face(o,D[i].location) for i,o in enumerate(H)];F=[flame(o,1,w=.05) for o in H];B=Booms(14);R=[[ray(f'h{i}{j}','#8fd0ff',40) for j in range(4)] for i in range(4)];X=[V(o.location) for o in H];Z=Lasers(D[1:],lambda i,g:X[i+1]+V((.9,0,1.6)),3,.05,beat=1.3);t0=(.7,1.25,1.7,2.1)
+    for d,u in zip(D,t0):B.fire(u+.06,d.location,2.0,1.2);B.fire(u+.45,V(d.location)+V((.6,-.8,.4)),3.4,1.6);B.fire(u+.7,d.location,6.4,2.4)
+    mv=dolly((-3.2,-11.5,3.3),(-1.4,-10.4,2.7),(.6,10,2.4),lens=28)
+    def up(t,T):
+        B(t);Z(t);w=1-ss(0,.45,t)
+        for i,(o,d,x) in enumerate(zip(H,D,X)):
+            o.location=x+V((0,-26*w**2+.35*t,0));u=t-t0[i];k=0 if u<0 else (1-ss(.35,.8,u));M_=Matrix.LocRotScale(o.location,o.rotation_quaternion,o.scale);volley(R[i],[M_@V((.24*a,-.30,.24*b)) for a in(-1,1) for b in(-1,1)],d.location,.05*k+.005,k);d.hide_render=u>1.05
+        mv(t/T,t)
+    return up
+@shot('i10','i5+10.9')
 def i10(T):
     starworld(1.2,'#3a2a5a',1.0);P=(5,46,-3);sphere(15,planetm('gg2',['#3a2a4a','#a86a5a','#e8c090','#8a5a6a','#f0dcc0'],sc=1.0,turb=1.0,stretch=8),P);atmo(15.3,'#ffc090',P,es=1.1,sd=(-1,-.7,.3));v=[];f=[];m,t_,b=shader('ring');tc=nd(t_,'ShaderNodeTexCoord');ln=nd(t_,'ShaderNodeVectorMath',operation='LENGTH');t_.links.new(tc.outputs['Object'],ln.inputs[0]);n=nd(t_,'ShaderNodeTexNoise');n.noise_dimensions='1D';n.inputs['Scale'].default_value=1.6;n.inputs['Detail'].default_value=8;t_.links.new(ln.outputs['Value'],n.inputs['W']);r=nd(t_,'ShaderNodeMapRange');r.inputs[1].default_value=.42;r.inputs[2].default_value=.62;t_.links.new(n.outputs[0],r.inputs[0]);t_.links.new(r.outputs[0],b.inputs['Alpha']);b.inputs['Base Color'].default_value=(*hx('#d8b898'),1)
     for i in range(160):a=i/160*2*PI;v+=[(19*C(a),19*S(a),0),(33*C(a),33*S(a),0)];j=(i+1)%160;f.append((2*i,2*i+1,2*j+1,2*j))
@@ -723,7 +771,7 @@ def i11(T):
 @shot('i12','i6+2.4',fps=6)
 def i12(T):
     "an ocean standing on its side"
-    marssky((-.6,.45),low='#f0d8c0',top='#6a90b8',st=.9,energy=4);bpy.ops.mesh.primitive_plane_add(size=1);o=bpy.context.object;d=o.modifiers.new('o','OCEAN');d.geometry_mode='GENERATE';d.resolution=13;d.spatial_size=60;d.repeat_x=4;d.repeat_y=4;d.wave_scale=1.5;d.choppiness=1.25;d.wind_velocity=17;d.use_foam=False;d.random_seed=4;m,t_,b=shader('sea');b.inputs['Base Color'].default_value=(*hx('#0a3a48'),1);b.inputs['Roughness'].default_value=.12;b.inputs['IOR'].default_value=1.33;b.inputs['Emission Color'].default_value=(*hx('#0a5a64'),1);b.inputs['Emission Strength'].default_value=.10;o.data.materials.append(m);R=link(bpy.data.objects.new('w',None));o.parent=R;o.location=(-120,-120,0);R.location=(22,60,0);R.rotation_euler=(0,-PI/2*.97,0);G=np.random.default_rng(3);Wt=mat('foam','#f4f8fa',rough=.9);p=ship('a',5);A=[(inst(p,(x,y,z),(0,0,PI-.05),s),y) for x,y,z,s in((6,14,2,1),(1,30,11,1.1),(8,46,-6,1.1))];[alpha(flame(a,5),.8) for a,_ in A];mv=dolly((-9,-8,-3),(-6.5,-6.5,1),(12,34,5),lens=22)
+    marssky((-.6,.45),low='#f0d8c0',top='#6a90b8',st=.9,energy=4);bpy.ops.mesh.primitive_plane_add(size=1);o=bpy.context.object;d=o.modifiers.new('o','OCEAN');d.geometry_mode='GENERATE';d.resolution=13;d.spatial_size=60;d.repeat_x=4;d.repeat_y=4;d.wave_scale=1.5;d.choppiness=1.25;d.wind_velocity=17;d.use_foam=False;d.random_seed=4;m,t_,b=shader('sea');b.inputs['Base Color'].default_value=(*hx('#0a3a48'),1);b.inputs['Roughness'].default_value=.12;b.inputs['IOR'].default_value=1.33;b.inputs['Emission Color'].default_value=(*hx('#0a5a64'),1);b.inputs['Emission Strength'].default_value=.10;o.data.materials.append(m);R=link(bpy.data.objects.new('w',None));o.parent=R;o.location=(-120,-120,0);R.location=(22,60,0);R.rotation_euler=(0,-PI/2*.97,0);G=np.random.default_rng(3);Wt=mat('foam','#f4f8fa',rough=.9);p=ship('h',5);A=[(inst(p,(x,y,z),(0,0,PI-.05),s),y) for x,y,z,s in((6,14,2,1),(1,30,11,1.1),(8,46,-6,1.1))];[alpha(flame(a,5),.8) for a,_ in A];mv=dolly((-9,-8,-3),(-6.5,-6.5,1),(12,34,5),lens=22)
     def up(t,T):
         d.time=t*.7+3
         for a,y in A:a.location.y=y+t*2.2
@@ -745,14 +793,14 @@ def i13(T):
     "a city inside a dead star"
     starworld(1,'#2a1c30',.6);m=pm('crust','rock_face',.14,'#5a4a48',.55,.3) if os.path.exists(PH+'rock_face') else pm('crust','red_laterite_soil_stones',.12,'#4a3c3a',.5,.2,bump=.4);bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=7,radius=10);o=bpy.context.object;bm=bmesh.new();bm.from_mesh(o.data)
     for v in bm.verts:v.co*=1+.10*(noise.ridged_multi_fractal(v.co*.22,1,2.1,6,1,2)-1)
-    bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.normalized().dot(V((-.25,-1,.18)).normalized())>.60+.16*noise.noise(v.co*.35)+.07*noise.noise(v.co*1.3)],context='VERTS');bm.to_mesh(o.data);bm.free();s=o.modifiers.new('s','SOLIDIFY');s.thickness=.9;s.offset=-1;o.data.materials.append(m);towers(420,9.0);c=sphere(.9,em('core','#ffb860',30),(0,2.0,0),32);point((0,2,0),9000,'#ffa850',.9);sun((.7,.9,-.35),5,'#9fb8e8');p=ship('a',.9);A=[inst(p,(-4+i*1.5,-13-i*1.2,1.4+.5*i),(0,0,PI-.35)) for i in range(4)];[alpha(flame(a,.9),.9) for a in A];mv=dolly((-6,-25,3.6),(-3.6,-19.5,2.6),(.3,0,.2),lens=30)
+    bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.normalized().dot(V((-.25,-1,.18)).normalized())>.60+.16*noise.noise(v.co*.35)+.07*noise.noise(v.co*1.3)],context='VERTS');bm.to_mesh(o.data);bm.free();s=o.modifiers.new('s','SOLIDIFY');s.thickness=.9;s.offset=-1;o.data.materials.append(m);towers(420,9.0);c=sphere(.9,em('core','#ffb860',30),(0,2.0,0),32);point((0,2,0),9000,'#ffa850',.9);sun((.7,.9,-.35),5,'#9fb8e8');p=ship('h',.9);A=[inst(p,(-4+i*1.5,-13-i*1.2,1.4+.5*i),(0,0,PI-.35)) for i in range(4)];[alpha(flame(a,.9),.9) for a in A];mv=dolly((-6,-25,3.6),(-3.6,-19.5,2.6),(.3,0,.2),lens=30)
     def up(t,T):
         for i,a in enumerate(A):a.delta_location=(.30*t,.85*t,-.10*t)
         mv(t/T,t)
     return up
 @shot('i14','i6+9.4')
 def i14(T):
-    starworld(.4);towers(520,9.0,2,False);bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6,radius=9.2);o=bpy.context.object;o.data.materials.append(pm('crust','red_laterite_soil_stones',.12,'#4a3c3a',.5,.2,bump=.4));sphere(.9,em('core','#ffb860',30),(0,2,0),32);point((0,2,0),7000,'#ffa850',.9);p=ship('a',.42);A=[inst(p,(-1.2+.8*i,-4.6+.5*i,-1.4+.25*i),(0,0,PI-.2)) for i in range(3)];[alpha(flame(a,.42),.9) for a in A];mv=dolly((-2.4,-7.0,-1.6),(-1.2,-6.2,-.9),(.8,2.4,.3),lens=22)
+    starworld(.4);towers(520,9.0,2,False);bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6,radius=9.2);o=bpy.context.object;o.data.materials.append(pm('crust','red_laterite_soil_stones',.12,'#4a3c3a',.5,.2,bump=.4));sphere(.9,em('core','#ffb860',30),(0,2,0),32);point((0,2,0),7000,'#ffa850',.9);p=ship('h',.42);A=[inst(p,(-1.2+.8*i,-4.6+.5*i,-1.4+.25*i),(0,0,PI-.2)) for i in range(3)];[alpha(flame(a,.42),.9) for a in A];mv=dolly((-2.4,-7.0,-1.6),(-1.2,-6.2,-.9),(.8,2.4,.3),lens=22)
     def up(t,T):
         for i,a in enumerate(A):a.delta_location=(.12*t,.42*t,.10*t)
         mv(t/T,t)
@@ -837,7 +885,7 @@ def station():
     return R
 @shot('j02','j2-.4')
 def j02(T):
-    starworld(1.3,'#4a2a5a',1.6);R=station();R.rotation_euler=(.10,.12,0);P=(-34,70,-22);sphere(26,planetm('fw',['#1a3a4a','#2a6a7a','#c8d8d0','#1c4a5a','#e8e0d0'],sc=1.6,turb=.9,stretch=1.6),P);atmo(26.5,'#7fd0e8',P,es=1.6,sd=(1,-.5,.5));sun((-1,.6,-.45),4.6,'#fff0dc');sun((.5,1,-.5),1.3,'#8fb0ff');g=np.random.default_rng(3);K=['e4deac74']*0+['a'];p=ship('a',.5);q=ship('b',.7);O=[(inst(p if i%2 else q,(0,0,0),0,float(g.uniform(.6,1.4))),g.random(5)) for i in range(34)];mv=dolly((-7,-25,4.6),(-3.6,-21,3.4),(0,0,.6),lens=30)
+    starworld(1.3,'#4a2a5a',1.6);R=station();R.rotation_euler=(.10,.12,0);P=(-34,70,-22);sphere(26,planetm('fw',['#1a3a4a','#2a6a7a','#c8d8d0','#1c4a5a','#e8e0d0'],sc=1.6,turb=.9,stretch=1.6),P);atmo(26.5,'#7fd0e8',P,es=1.6,sd=(1,-.5,.5));sun((-1,.6,-.45),4.6,'#fff0dc');sun((.5,1,-.5),1.3,'#8fb0ff');g=np.random.default_rng(3);K=['e4deac74']*0+['a'];p=ship('h',.5);q=ship('b',.7);O=[(inst(p if i%2 else q,(0,0,0),0,float(g.uniform(.6,1.4))),g.random(5)) for i in range(34)];mv=dolly((-7,-25,4.6),(-3.6,-21,3.4),(0,0,.6),lens=30)
     def up(t,T):
         R.rotation_euler.z=t*.035
         for o,k in O:a=k[0]*2*PI+t*(.05+.05*k[1])*(1 if k[2]>.5 else -1);r=11.5+7*k[1];o.location=(r*C(a),r*S(a),-4+9*k[3]);o.rotation_euler=(0,0,a+(PI if k[2]>.5 else 0))

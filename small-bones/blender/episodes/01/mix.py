@@ -60,6 +60,10 @@ x("shipcreak",at("h05"),-9,dur=3.4,rate=.7,fo=1);x("jet5",at("h05",.6),-12,start
 x("rumble_up",at("h07",-.4),-5,wet=.3);x("lightsup",at("h07",-.2),-14,dur=2.7);x("elec1",at("h07",.5),-15,dur=2);fire=[]
 def cannon(t,g=-3,pan=0):x("howitzer",t,g,wet=.5,pan=pan);x("expl_space",t+.02,g-3,dur=3.2,fo=2,pan=pan);x("elec1",t,g-12,dur=.7,hi=900,pan=pan)
 [cannon(at("h08",.12+.21*i),-4-abs(i-3)*.6,-.6+.2*i) for i in range(7)];cannon(at("h08",1.8),-6);cannon(at("h08",2.5),-6,.4)
+def laser(t,g=-12,pan=0):x("elec1",t,g,dur=.6,rate=1.7,hi=500,fo=.4,pan=pan);x("whoosh2",t,g-6,rate=1.8,pan=pan)
+laser(at("h08",.05),-8);laser(at("h10",.33),-4);x("timp_e3",at("h10",.33),-12,dur=2,fo=1);x("howitzer",at("h10",.92),-3,wet=.5)
+for q in("f05","h06","h09","h11","h12"):[laser(at(q,.6+.42*i),-15,(-1)**i*.5) for i in range(int((C[q][1]-.6)/.42))]
+x("crane_roll",at("h07",.1),-7,dur=1.5,rate=.7,fo=.3);x("gate_metal",at("h07",1.2),-12,dur=1.2,lo=1500)
 for i,(s,g) in enumerate((("h09",-5),("h10",-7),("h11",-7),("h12",-4))):
     bed("gunbattle",at(s),end(s),g=-19,start=3*i,lo=3500);x("jet"+"5678"[i],at(s),-12,start=5,dur=C[s][1],fo=.3);[x(n,at(s,o),g+q,start=0,dur=2.6,fo=1.4,pan=pp) for n,o,q,pp in(("expl_big",.3,0,-.4),("expl_far",.9,-3,.5),("expl_space",1.4,0,.2),("expl_far",2.0,-3,-.5),("expl_big",2.4,-1,.4))]
     [cannon(at(s,o),-11,(-1)**i*.4) for o in(.1,1.5)]
@@ -70,7 +74,8 @@ bed("fire",at("h15"),at("h17"),g=-26);[x("thunder_far",at("h15",.6+2.1*i),-23,st
 # ---- we leave home
 bed("factory",at("i01"),at("i03"),g=-25);[x("weld",at("i01",.2+1.5*i),-19,start=.5*i,dur=1.3) for i in range(3)];x("drill",at("i01",3),-24,dur=2);[x("weld",at("i02",.1+1.6*i),-15,start=.7*i,dur=1.4) for i in range(3)];x("crane_bang",at("i02",3.2),-15)
 bed("jet7",at("i03"),at("i05"),g=-30,lo=300);x("elec1",at("i05",.1),-13,dur=2.4);x("rumble_up",at("i05",-.3),-10);bed("elec2",at("i05"),at("i07"),g=-28,hi=150);x("beeps",at("i06",1),-30,dur=2)
-x("jet7",at("i07",.4),-13,dur=3.2,fi=1.6,lo=1500);x("rumble_up",at("i08",-1.4),-5);[x("whoosh2",at("i08",.35+.085*i),-7,wet=.3,pan=(-1)**i*.5) for i in range(15)];x("expl_space",at("i08",.4),-6,dur=2.6,fo=1.6);x("whoosh1",at("i09",-.2),-8,dur=4,fo=.8);bed("jet8",at("i09"),at("i10"),g=-15,start=6);x("impact",at("i10"),-10,wet=.5,lo=900)
+x("jet7",at("i07",.4),-13,dur=3.2,fi=1.6,lo=1500);x("rumble_up",at("i08",-1.4),-5);[x("whoosh2",at("i08",.35+.085*i),-7,wet=.3,pan=(-1)**i*.5) for i in range(15)];x("expl_space",at("i08",.4),-6,dur=2.6,fo=1.6);x("whoosh1",at("i09",-.2),-8,dur=4,fo=.8);bed("jet8",at("i09"),at("i10"),g=-15,start=6);x("impact",at("i09b"),-8,wet=.5,lo=900);x("jet6",at("i09b"),-12,start=4,dur=3.2,fo=.8)
+[laser(at("i09b",o),-10,.4) for o in(.1,.55,.98)];[cannon(at("i09b",o),-7,q) for o,q in((.7,-.3),(1.25,.4),(1.7,-.6),(2.1,.5))];[x("expl_big",at("i09b",o),-5,dur=2.6,fo=1.6,pan=q) for o,q in((1.25,0),(2.0,.4),(2.6,-.3))]
 bed("ocean",at("i12"),at("i13"),g=-10);x("jet6",at("i12",.6),-20,dur=2);x("thunder_far",at("i11"),-24,dur=2.6);bed("city",at("i13",1),at("i15"),g=-27,wet=.4);x("cym_swell",at("i13",-.4),-16,dur=4)
 bed("crowd_murmur",at("i15"),at("i17"),g=-25);x("pencil3",at("i16",.5),-27,dur=2);x("gate_metal",at("i17"),-15,dur=3.4,fo=1);x("lightsup",at("i17",.6),-20,dur=3);[x("switch",at("i18",1.0+.16*i),-16,wet=.5) for i in range(5)];x("timp_e3",at("i18",.2),-12,dur=3.6,fo=2)
 x("jet7",at("i19",.3),-17,start=8,dur=3.4,lo=1200);bed("wind_deep",at("i20"),at("j01"),g=-32,lo=300)
