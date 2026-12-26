@@ -37,6 +37,12 @@ def shoot(S,T,mode=None,u=None,start=0,end=None):
             if st:up(i/S['fps'],T)
             continue
         t1=time.time();up(i/S['fps'],T);s.render.filepath=f"{d}/tmp{os.getpid()}.jpg";bpy.ops.render.render(write_still=True);os.rename(f"{d}/tmp{os.getpid()}.jpg",f) if mode!='bench' else None;print('frame',S['name'],i,n,round(time.time()-t1,1),flush=True)
+    if S['fps']==12 and mode!='bench':   # calm scenes: a small true picture at each half-way moment, which tools/inbetween.py fills with the detail of its two sharp neighbours
+        setup(3,S['exp'],W_//2,H_//2)
+        for i in R:
+            f=f"{d}/g{i:05d}.jpg"
+            if i+1>=n or os.path.exists(f) and not st:continue
+            t1=time.time();up((i+.5)/12,T);s.render.filepath=f"{d}/tmp{os.getpid()}.jpg";bpy.ops.render.render(write_still=True);os.rename(f"{d}/tmp{os.getpid()}.jpg",f);print('between',S['name'],i,n,round(time.time()-t1,1),flush=True)
 def spans(tim,shots):
     "when each shot starts and how long it lasts. at='line' or 'line+1.5' (seconds after it starts) or 'line~1' (after it ends)"
     L=tim['lines'];E_=tim['total'];o=[]
