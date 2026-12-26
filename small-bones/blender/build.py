@@ -1,6 +1,6 @@
 """build.py <name> - builds one figure or prop once and saves it as lib/<name>.blend so scenes load it instantly."""
 import sys,os,time;H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H+"/kit")
-import races,sb,bpy
+import races,sb,bpy,species
 try:import ships
 except ImportError:ships=None
 try:import worlds3 as worlds
@@ -9,8 +9,8 @@ V={'watcher':lambda:races.oorin('tablet'),'watcher2':lambda:races.oorin('stand',
  'skarn':races.skarn,'skarn2':lambda:races.skarn(plate='#4a1c18',cloak='#1c1c26',trim='#b8b2a4',skin='#4a2c18',cape=False),'skarnlord':lambda:races.skarn(weapon=False,plate='#1c1a22',cloak='#7a0f12',trim='#e0a83a')}
 for m in(races,ships,worlds):
     for n in getattr(m,'BUILD',()) if m else():V[n]=getattr(m,n)
-races.BUILD=('bruul','orn','teth','hask','tessim','vael')
-for n in races.BUILD:V[n]=getattr(races,n)
+V['teth']=races.teth
+for n in species.BUILD:V[n]=getattr(species,n)
 os.makedirs(H+"/lib",exist_ok=True)
 for n in sys.argv[1:]:
     t=time.time();sb.reset();P=V[n]();

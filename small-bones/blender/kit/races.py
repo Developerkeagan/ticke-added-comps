@@ -76,15 +76,20 @@ def glyphs(w,h,loc,col='#8ff0ff',nx=5,ny=7,seed=2,fill=.8):
 def skarn(weapon=True,cape=True,skin='#5a2020',plate='#33353f',trim='#c9882f',cloak='#5c1218',stance=0,frames=50,wind=((.9,.5,.05),260,3),seed=1):
     """The warrior empire: four crab-strong legs, two arms, layered armour, four eyes."""
     P=[];dk='#260f12';A=mat('armor',None,rough=.36,metal=.85,wear=.3,vary=.06);T=mat('brass',None,rough=.28,metal=1,wear=.3);SK=mat('hide',None,rough=.5,sss=.05,coat=.12,bump=.06,bscale=45)
-    L=[(.34,-.36,1),(.34,.62,-1),(-.34,-.36,1),(-.34,.62,-1)];off=[(-.10,0),(.14,0),(.10,.02),(-.05,0)]
-    b=Clay(.07);b.ell((0,.42,1.16),(.46,.62,.40),skin).ell((0,-.08,1.20),(.36,.34,.32),skin).ell((0,.86,1.12),(.25,.30,.24),dk).cap((0,-.16,1.3),(0,-.22,1.78),.25,.27,skin,k=.12).ell((0,-.20,1.98),(.38,.24,.24),skin,k=.1)
-    pass
+    b=Clay(.07);b.ell((0,.52,1.24),(.40,.80,.35),skin).ell((0,-.06,1.25),(.36,.36,.36),skin).ell((0,1.08,1.26),(.37,.36,.36),skin).cap((0,-.10,1.35),(0,-.20,1.80),.27,.27,skin,k=.14).ell((0,-.20,1.98),(.38,.24,.24),skin,k=.1).ell((0,-.30,1.22),(.24,.18,.26),skin,k=.10)
+    # four true horse legs: straight in front, hocked behind, with split hooves
     feet=[]
-    for(x,y,f),(o1,o2) in zip(L,off):
-        s=1 if x>0 else -1;hip=(x*.75,y*.85,1.12);kn=(x+s*.24,y-f*.30+o1,1.36);an=(x+s*.36,y-f*.26+o1*1.5,.52);ft=(x+s*.26,y-f*.42+o1*1.7,.07);b.chain([hip,kn],[.235,.15],skin).ell(kn,(.155,.155,.15),dk).chain([kn,an],[.145,.08],skin).ell((kn[0]+s*.03,kn[1],kn[2]-.26),(.12,.115,.18),skin).cap(an,ft,.075,.07,dk)
-        for a in(-.55,0,.55):b.cap(ft,(ft[0]+s*.05+S(a)*.17,ft[1]-C(a)*.19,.03),.05,.018,'#241a1a',k=.03)
-        feet.append((V(kn),V(an),s))
-    sh=[(.42,-.18,2.08),(-.42,-.18,2.08)];el=[(.66,-.30,1.66),(-.70,-.22,1.70)];wr=[(.60,-.66,1.60),(-.56,-.62,1.50)]
+    for s in(1,-1):
+        for hp,kn,an,ft,r0 in(((s*.25,-.14,1.16),(s*.29,-.24,.72),(s*.28,-.15+.03*s,.22),(s*.28,-.25+.03*s,.06),.17),((s*.25,1.12,1.18),(s*.31,.95,.84),(s*.29,1.24-.05*s,.24),(s*.29,1.13-.05*s,.06),.22)):
+            back=hp[1]>1;b.chain([hp,kn],[r0,.115 if not back else .13],skin)
+            if back:hk=(s*.30,1.34-.05*s,.56);b.chain([kn,hk,an],[.13,.085,.062],skin,k=.04).ell(hk,(.075,.10,.095),dk,k=.03);kk=hk
+            else:b.ell(kn,(.10,.105,.12),dk,k=.03).chain([kn,an],[.09,.060],skin,k=.03);kk=kn
+            b.ell(an,(.075,.08,.08),dk,k=.03).cap(an,ft,.062,.085,dk,k=.03)
+            for q in(-1,1):b.cap((ft[0]+q*.035,ft[1]+.01,.085),(ft[0]+q*.045,ft[1]-.075,.035),.055,.040,'#17110f',k=.012)
+            feet.append((V(kk),V(an),s,V(hp),V(kn)))
+    # tail
+    tl=curve([(0,1.40,1.38),(0,1.66,1.30),(.05,1.80,.95),(.02,1.78,.62)],4);b.chain(tl,[lerp(.075,.028,i/len(tl)) for i in range(len(tl)+1)],dk,k=.03)
+    sh=[(.42,-.18,2.08),(-.42,-.18,2.08)];el=[(.66,-.30,1.66),(-.68,-.20,1.70)];wr=[(.60,-.66,1.60),(-.56,-.60,1.52)]
     for i in(0,1):b.ell(sh[i],(.17,.17,.17),skin).chain([sh[i],el[i],wr[i]],[.14,.105,.085],skin).ell((V(sh[i])+V(el[i]))/2,(.125,.13,.16),skin,k=.05).ell(V(el[i]).lerp(V(wr[i]),.35),(.115,.13,.115),skin,k=.05)
     b.cap((0,-.20,2.14),(0,-.36,2.36),.15,.13,skin,k=.09);body=b.mesh(3000,150,SK);P.append(body)
     # head
@@ -107,12 +112,17 @@ def skarn(weapon=True,cape=True,skin='#5a2020',plate='#33353f',trim='#c9882f',cl
         P.append(tube(curve([(s*.50,-.18,2.28),(s*.62,-.20,2.42),(s*.60,-.26,2.58)],5),.042,6,trim,T,taper=lambda t:1-.9*t))
         a,w=V(el[0 if s>0 else 1]),V(wr[0 if s>0 else 1]);d=(w-a).normalized()
         P.append(cyl(a+d*.10,a+d*.32,.165,.130,8,plate,A,bev=.012));P.append(cyl(a+d*.30,a+d*.335,.138,.134,8,trim,T,bev=.006));P.append(tube([a-d*.02+V((0,.05,.02)),a-d*.14+V((s*.03,.10,.05))],.05,6,trim,T,taper=lambda t:1-.9*t))
-    # barding over the back, plates like a beetle
-    for k in range(5):bent_c=[(-.05+.24*k,1.52-.035*k,.43-.02*k)][0];y,zz,rr=bent_c;ang=[lerp(-1.35,1.35,i/8) for i in range(9)];r=lambda q,yy,dz:[(rr*q*S(a),yy,zz-.40+dz+.42*q*C(a)) for a in ang];o=loft([r(1.0,y-.02,.03),r(1.06,y+.14,.055),r(1.10,y+.29,.02)],plate if k%2==0 else '#454854',A,cap=False,close=False);q=o.modifiers.new('s','SOLIDIFY');q.thickness=.03;q.offset=1;bevel(o,.007);P.append(o);P.append(hull([(-.05,y+.05,zz+.05),(.05,y+.05,zz+.05),(0,y+.27,zz+.24-.02*k),(0,y+.02,zz+.10),(0,y+.26,zz+.05)],trim,T,.006))
-    for kn,an,s in feet:
-        shell([kn+V(q) for q in((s*.02,-.15,.13),(s*.02,.15,.13),(s*.17,-.12,.06),(s*.17,.12,.06),(s*.12,0,.19),(s*.17,0,-.12),(s*.12,-.12,-.08),(s*.12,.12,-.08))]);P.append(hull([kn+V(q) for q in((s*.13,-.05,.08),(s*.13,.05,.08),(s*.33,0,.17),(s*.16,0,-.02))],trim,T,.006))
-        hp=V((s*.27,kn.y*.8,1.16));q=(kn-hp);t0=hp+q*.30;t1=hp+q*.88;P.append(hull([t0+V(z) for z in((0,-.19,.02),(0,.19,.02),(0,-.10,.20),(0,.10,.20))]+[t1+V(z) for z in((0,-.155,.0),(0,.155,.0),(0,-.08,.16),(0,.08,.16))],plate,A,.012))
-        d=(an-kn);u=V((s,0,0));m=[kn+d*t for t in(.26,.95)];shell([m[0]+V((s*.15,-.10,0)),m[0]+V((s*.15,.10,0)),m[0]+V((s*.03,-.15,0)),m[0]+V((s*.03,.15,0)),m[1]+V((s*.11,-.06,0)),m[1]+V((s*.11,.06,0)),m[1]+V((s*.02,-.10,0)),m[1]+V((s*.02,.10,0)),(m[0]+m[1])/2+V((s*.19,0,.05))],'#454854')
+    # barding along the back and flanks
+    for k in range(6):
+        y=.06+.225*k;zz=1.24;w=[.44,.455,.46,.455,.45,.42][k];h=.42-.006*k;ang=[lerp(-1.75,1.75,i/12) for i in range(13)];r=lambda q,yy:[(w*q*S(a),yy,zz+h*q*C(a)) for a in ang]
+        o=loft([r(1.0,y-.02),r(1.07,y+.13),r(1.12,y+.27)],plate if k%2==0 else '#454854',A,cap=False,close=False);q=o.modifiers.new('s','SOLIDIFY');q.thickness=.028;q.offset=1;bevel(o,.007);P.append(o)
+        o=loft([r(1.135,y+.245),r(1.14,y+.278)],trim,T,cap=False,close=False);q=o.modifiers.new('s','SOLIDIFY');q.thickness=.04;q.offset=1;P.append(o);P.append(hull([(-.05,y+.05,zz+h),(.05,y+.05,zz+h),(0,y+.32,zz+h+.24-.025*k),(0,y+.02,zz+h+.06),(0,y+.26,zz+h+.04)],trim,T,.006))
+    # chest guard between the front legs
+    P.append(hull([(-.27,-.40,1.44),(.27,-.40,1.44),(-.20,-.52,1.24),(.20,-.52,1.24),(0,-.60,1.34),(0,-.54,1.02),(-.24,-.34,1.2),(.24,-.34,1.2)],plate,A,.012));P.append(hull([(-.10,-.56,1.40),(.10,-.56,1.40),(0,-.63,1.34),(0,-.60,1.12)],trim,T,.006))
+    for kk,an,s,hp,kn in feet:
+        d=an-kk;f=V((0,-1,0));m=[kk+d*.12,kk+d*.86];P.append(hull([m[0]+V((s*.10,-.06,0)),m[0]+V((-s*.09,-.06,0)),m[0]+V((0,-.135,0)),m[1]+V((s*.075,-.05,0)),m[1]+V((-s*.07,-.05,0)),m[1]+V((0,-.115,0)),m[0]+V((s*.11,.05,0)),m[1]+V((s*.08,.04,0))],'#454854',A,.008));P.append(cyl(m[1]-d*.02,m[1]+d*.06,.090,.092,8,trim,T,bev=.005))
+        P.append(hull([kn+V(q) for q in((s*.02,-.15,.07),(s*.12,-.08,.06),(-s*.07,-.10,.05),(s*.02,-.14,-.08),(s*.10,-.08,-.07),(s*.03,-.22,.03))],trim,T,.006))
+        q=kn-hp;c=hp.lerp(kn,.45);P.append(hull([c+V((s*x,y,z)) for x,y,z in((.13,-.17,.16),(.13,.17,.16),(.17,-.12,.02),(.17,.12,.02),(.10,-.12,-.18),(.10,.12,-.18),(.21,0,.06))],plate,A,.012))
     # hands
     hc=Clay(.02)
     if weapon:
@@ -126,12 +136,12 @@ def skarn(weapon=True,cape=True,skin='#5a2020',plate='#33353f',trim='#c9882f',cl
         fl=[[top+V((.02,.04+.16*u,-.14-.55*v)) for u in np.linspace(0,1,10)] for v in np.linspace(0,1,18)];q=loft(fl,cloak,CLOTH(),cap=False,close=False);cloth(q,lambda c:1 if c.z>top.z-.17 else 0,[],30,stiff=8,bend=.1,wind=wind,dist=.01);P.append(tri(q,.7))
     else:hand(hc,wr[0],(-.2,-1,.2),(-.6,.2,-.8),L=.30,n=3,r=.034,col=dk,curl=.5)
     hand(hc,wr[1],(.25,-.85,-.35),(.75,.0,-.6),L=.30,n=3,r=.034,col=dk,curl=.75);P.append(hc.mesh(1700,130,SK,name='shands'))
-    tb=[[(lerp(-.15,.15,u)*(1+.35*v),-.50-.05*(1-(2*u-1)**2)-.05*v,1.50-.98*v) for u in np.linspace(0,1,14)] for v in np.linspace(0,1,32)];q=loft(tb,lambda i,j:trim if j in(0,12) or i>=29 else cloak,CLOTH(),cap=False,close=False);cloth(q,lambda c:1 if c.z>1.45 else 0,[body],36,stiff=12,bend=.3,wind=wind,dist=.02,thick=.01);P.append(tri(q,.7))
+    tb=[[(lerp(-.13,.13,u)*(1+.35*v),-.655-.04*(1-(2*u-1)**2)-.03*v,1.40-.80*v) for u in np.linspace(0,1,14)] for v in np.linspace(0,1,32)];q=loft(tb,lambda i,j:trim if j in(0,12) or i>=29 else cloak,CLOTH(),cap=False,close=False);cloth(q,lambda c:1 if c.z>1.35 else 0,[body],36,stiff=12,bend=.3,wind=wind,dist=.02,thick=.01);P.append(tri(q,.7))
     if cape:
-        px=Clay(.10);px.cap((0,-.12,1.35),(0,-.12,2.10),.37,.40,skin).ell((0,.45,1.2),(.47,.68,.42),skin).ell((0,-.12,2.05),(.60,.26,.22),skin);px=px.mesh(900,60)
+        px=Clay(.10);px.cap((0,-.12,1.35),(0,-.12,2.10),.37,.40,skin).ell((0,.62,1.24),(.52,.98,.48),skin).ell((0,-.12,2.05),(.60,.26,.22),skin);px=px.mesh(900,60)
         g=[];nx,ny=44,40
         for v in np.linspace(0,1,ny):
-            w=lerp(.40,.86,v**.8);z_=lerp(2.19,.55,min(1,v*1.05));y=lerp(.17,1.75,v**.85);g.append([(w*(2*u-1),y-.16*(abs(2*u-1)**2)*(1-v)+.05*S(u*14)*v,z_+(.42*(1-abs(2*u-1)**2.2))*max(0,v-.06)**.55) for u in np.linspace(0,1,nx)])
+            w=lerp(.40,.80,v**.8);z_=lerp(2.19,1.10,min(1,v*1.05));y=lerp(.17,1.78,v**.9);g.append([(w*(2*u-1),y-.16*(abs(2*u-1)**2)*(1-v)+.05*S(u*14)*v,z_+(.42*(1-abs(2*u-1)**2.2))*max(0,v-.06)**.55) for u in np.linspace(0,1,nx)])
         q=loft(g,lambda i,j:trim if j in(0,nx-2) or i>=ny-2 else '#7a1a1e' if (j//5)%2 else cloak,CLOTH(),cap=False,close=False);cloth(q,lambda c:1 if c.y<.24 and c.z>1.95 else 0,[px],frames,stiff=14,bend=.35,wind=wind,dist=.03,thick=.012);P.append(tri(q,.65));bpy.data.objects.remove(px)
         for s in(1,-1):P.append(cyl((s*.34,.12,2.27),(s*.34,-.06,2.30),.075,.055,8,trim,T,bev=.01))
     return P
