@@ -679,7 +679,7 @@ def i03(T):
     return up
 @shot('i04','i2+3.6')
 def i04(T):
-    starworld(1.4);p=ship('c',1.7);s=inst(p,(0,0,0),(0,0,PI));f=flame(s,1.7,'#ffb070',.04);k=sphere(.55,em('far','#fff4d8',60),(6,190,14),24);sun((-.4,-1,-.4),1.6,'#cfe0ff');mv=dolly((-.9,-3.4,.8),(-1.2,-6.6,1.2),(.9,20,1.6),lens=34)
+    starworld(1.4);p=ship('c',1.7);s=inst(p,(0,0,0),(0,0,PI));f=flame(s,1.7,'#ffb070',.04);k=sphere(.55,em('far','#fff4d8',60),(100,160,-20),24);sun((.5,1,-.7),5,'#dfe8ff');sun((-1,-.3,-.2),3,'#ffd9a8');mv=dolly((-1.3,-3.0,1.2),(-2.0,-4.8,1.7),(.25,1.2,-.12),lens=34)
     def up(t,T):s.location=(0,t*.06,0);alpha(f,.7);mv(t/T,t)
     return up
 def enginehall(k=1):
