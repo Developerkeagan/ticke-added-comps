@@ -18,7 +18,7 @@ The Skarn stopped above us and sent one word. *Kneel.*
 
 "Good evening," said Reyes. "I think you've been given some old information."
 
-Three million fighters came down through the sunset. It lasted eleven minutes, and nobody cheered. We took their engine to pieces and made a better one, and we went out to look at the stars. Then we came home, and we were very quiet for a while. That scared the galaxy more than the war did. So the Federation, where sixty-one species meet, asked us to send one ambassador.
+Three million fighters came down through the sunset. It lasted eleven minutes, and nobody cheered. One ship was left, and it was starting to fall. We took its engine to pieces and made a better one, and we went out to look at the stars. Then we came home, and we were very quiet for a while. That scared the galaxy more than the war did. So the Federation, where sixty-one species meet, asked us to send one ambassador.
 
 Five hundred came, in armor, and the floor shook. And in front of them walked a small old lady with a handbag, whose name was Dolores Quan. She didn't want a gift, she said. She wanted a rule. She had a list of five hundred weapons, and she'd like everyone to promise never to build them. She read them out. The Long Afternoon. Borrowed Gravity. Hush, Now. They laughed until they cried, and they signed it, because nobody had ever built such things, and nobody ever could.
 
