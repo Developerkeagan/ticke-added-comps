@@ -28,7 +28,7 @@ def chip(M,x=0,y=0,L_=.03):
 @shot('a03','a2-.2',exp=.2)
 def a03(T):
     M,f=dig(sink=.05,sun=(1.0,.35));P=points([f]);c=P.mean(0);d=P-c;ax=np.linalg.svd(d[::50],full_matrices=False)[2][0];u=d@ax;w=d-np.outer(u,ax);r=np.linalg.norm(w,axis=1);ft=P[np.argsort(-r)[:400]].mean(0);ft=P[np.linalg.norm(P-ft,axis=1)<.09].mean(0) if (np.linalg.norm(P-ft,axis=1)<.09).any() else P[np.argmax(r)];e1,e2=P[u>np.quantile(u,.985)],P[u<np.quantile(u,.015)];sk=(e1 if e1[:,2].max()>e2[:,2].max() else e2).mean(0);F,K=V(ft),V(sk);o=(F-V(c));o.z=0;o.normalize();mv=dolly(tuple(F+o*.34+V((0,0,.13))),tuple(F.lerp(K,.35)+o*.42+V((0,0,.17))),tuple(F+V((0,0,.01))),tuple(F.lerp(K,.62)+V((0,0,.03))),lens=52,f=5);l=point(tuple(F.lerp(K,.4)+V((0,0,.05))),0,'#7fd0ff',.02)
-    def up(t,T):alpha(f,.26*ss(2.0,T-.6,t)*(.8+.2*math.sin(t*3)));mv(t/T,t)
+    def up(t,T):alpha(f,.03*ss(2.0,T-.6,t)*(.8+.2*math.sin(t*3)));mv(t/T,t)
     return up
 @shot('b01','b1-.6')
 def b01(T):
@@ -360,7 +360,7 @@ def f05(T):
     return up
 @shot('f06','f3a',fps=8)
 def f06(T):
-    M,p=warband(sun=(2.2,.16),low='#b85a38',top='#3a2a34');B=Booms(8);[B.fire(.3+.7*i,((-9+5*i)%17-8,22+3*(i%3),1.5),3.2,2.2) for i in range(7)];O=[(inst(p,(0,0,0)),V((c*2.6+.4*r,r*3.2,0))) for r in range(4) for c in range(-3-r,4+r)];w=Walk(O[0][0],hip=.40,knee=.18,legs=4,ymid=.1,stride=.42);[setattr(o,'data',w.o.data) for o,_ in O];P=dust('#6a4438',14);l=area((0,24,8),(0,0,1.5),10,9000,'#ff7a3a');area((-6,-9,5),(0,2,1.5),3,700,'#ffc0a0');mv=dolly((1.2,-6.6,.8),(.8,-7.6,1.0),(0,4,1.8),lens=30)
+    M,p=warband(sun=(2.2,.16),low='#b85a38',top='#3a2a34');B=Booms(8);[B.fire(.3+.7*i,((-9+5*i)%17-8,22+3*(i%3),1.5),3.2,2.2) for i in range(7)];O=[(inst(p,(0,0,0)),V((c*2.6+.4*r,r*3.2,0))) for r in range(4) for c in range(-3-r,4+r)];w=Walk(O[0][0],hip=.40,knee=.18,legs=4,ymid=.1,stride=.42);[setattr(o,'data',w.o.data) for o,_ in O];P=dust('#8a5038',14,lum=.16);l=area((0,24,8),(0,0,1.5),10,9000,'#ff7a3a');area((-6,-9,5),(0,2,1.5),3,700,'#ffc0a0');mv=dolly((1.2,-6.6,.8),(.8,-7.6,1.0),(0,4,1.8),lens=30)
     def up(t,T):
         w(t*5.4);B(t)
         for o,q in O:y=q.y+2-t*1.3;o.location=(q.x,y,M.h(q.x,y)-.02)
@@ -925,7 +925,7 @@ def j12(T):
     return up
 @shot('j13','j5+3.3',fps=12)
 def j13(T):
-    H,g=entry();g(1);h=Horde(4,6,-13);mv=dolly((-1.9,-9.0,.28),(-1.4,-8.4,.34),(.3,-13,.55),lens=30,shake=.02,focus=(0,-12.4,.5),f=5);P=dust('#8a90a0',8)
+    H,g=entry();g(1);h=Horde(4,6,-13);mv=dolly((-1.9,-9.0,.28),(-1.4,-8.4,.34),(.3,-13,.55),lens=30,shake=.02,focus=(0,-12.4,.5),f=5);P=dust('#8a90a0',8,lum=.16)
     def up(t,T):h(t,1.35,6);P([(V((-3+i*.85,-12.6+(t*1.35)+.5*(i%3),.02)),(t*1.1+i*.31)%1,.5) for i in range(8)]);mv(t/T,t)
     return up
 @shot('j14','j5+6.3',fps=8)
@@ -1040,7 +1040,7 @@ def j31(T):
     return up
 @shot('j32','j10+1.9',fps=8)
 def j32(T):
-    Q=stage(30);d=desk(Q);p=paper(1,.10);D=Q['D'];b=Q['b'];b.location=(.62,-2.5,0);area((-1.0,-.6,2.2),(0,-2.0,1.1),.6,50,'#fff0dc');mv=dolly((.9,-.75,1.55),(.75,-.9,1.42),(0,-2.1,1.12),lens=36,focus=(0,-1.95,1.1),f=4);X=dust('#d8d0c0',5)
+    Q=stage(30);d=desk(Q);p=paper(1,.10);D=Q['D'];b=Q['b'];b.location=(.62,-2.5,0);area((-1.0,-.6,2.2),(0,-2.0,1.1),.6,50,'#fff0dc');mv=dolly((.9,-.75,1.55),(.75,-.9,1.42),(0,-2.1,1.12),lens=36,focus=(0,-1.95,1.1),f=4);X=dust('#d8d0c0',5,lum=.22)
     def up(t,T):
         u=ss(.25,.62,t);z=1.40-.35*u;p.location=(0,-1.95,z);p.rotation_euler=(0,0,PI);R=1-ss(1.0,1.6,t)
         for q,s in(('l',1),('r',-1)):D.hand(q,tuple(V((s*(.15+.05*(1-R)),-.62+.12*(1-R),z-.02-.02*(1-R)))),dirn=(-s*.5,-1,.0))
@@ -1097,7 +1097,7 @@ def k06(T):
     M=night(1.3,seed=17);W=pm('mono','concrete_wall_008',.22,'#5a5c66',.45,.2,rough=.45,coat=.2);g=np.random.default_rng(6);O=[];m=[]
     for i in range(15):
         a=-.95+1.9*i/14;r=15+3*(i%3);x,y=r*S(a)*1.25,r*C(a)+4;h=float(g.uniform(6,11));o=box(1.0,.7,h,'#333',(0,0,h/2),m=W,bev=.06);l=live(f'cq{i}','#9fd8ff',16);s=box(.09,.02,h*.7,'#fff',(0,-.36,h*.5),m=l,bev=0);s.parent=o;s.location=(0,-.36,0);o.location=(x,y,M.h(x,y)+h/2-.3);O.append((o,s,o.location.copy(),g.random()))
-    L=area((0,10,7),(0,4,0),7,0,'#8fc8ff');P=dust('#7a88a8',14);mv=dolly((-1.6,-5,1.2),(-.6,-3.4,1.5),(0,16,5.0),lens=22)
+    L=area((0,10,7),(0,4,0),7,0,'#8fc8ff');P=dust('#7a88a8',14,lum=.05);mv=dolly((-1.6,-5,1.2),(-.6,-3.4,1.5),(0,16,5.0),lens=22)
     def up(t,T):
         for i,(o,s,p,q) in enumerate(O):k=ss(.3+.16*i,.8+.16*i,t);alpha(s,k*(.75+.25*math.sin(t*14+i)));o.location=p+V((.02*k*math.sin(t*60+i*3),0,.55*k))
         L.data.energy=6500*ss(.5,3,t);P([(V((12*S(i*2.4),10+5*C(i*1.7),.1)),(t*.6+i*.17)%1,1.1*ss(1,2.5,t)+.01) for i in range(14)]);mv(t/T,t)

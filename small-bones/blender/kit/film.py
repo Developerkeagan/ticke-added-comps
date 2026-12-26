@@ -8,7 +8,7 @@ def shot(name,at,fps=4,spp=2,exp=0,bloom=.12,**k):
     return d
 def setup(spp,exp=0,w=W_,h=H_,threads=1):
     s=bpy.context.scene;r=s.render;r.engine='CYCLES';c=s.cycles;c.samples=spp;c.use_adaptive_sampling=False;c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.denoising_input_passes='RGB_ALBEDO_NORMAL';c.denoising_prefilter='FAST'
-    c.max_bounces=3;c.diffuse_bounces=1;c.glossy_bounces=2;c.transmission_bounces=3;c.transparent_max_bounces=8;c.volume_bounces=0;c.sample_clamp_indirect=4;c.sample_clamp_direct=12;c.caustics_reflective=c.caustics_refractive=False;c.seed=7;c.use_animated_seed=False;c.blur_glossy=1
+    c.max_bounces=3;c.diffuse_bounces=1;c.glossy_bounces=2;c.transmission_bounces=3;c.transparent_max_bounces=48;c.volume_bounces=0;c.sample_clamp_indirect=4;c.sample_clamp_direct=12;c.caustics_reflective=c.caustics_refractive=False;c.seed=7;c.use_animated_seed=False;c.blur_glossy=1
     r.threads_mode='FIXED';r.threads=threads;r.use_persistent_data=True;r.resolution_x=w;r.resolution_y=h;r.image_settings.file_format='JPEG';r.image_settings.quality=96;s.view_settings.view_transform='AgX'
     try:s.view_settings.look='AgX - Medium High Contrast'
     except Exception:pass
