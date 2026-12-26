@@ -2,6 +2,8 @@
 
 **Title:** They Thought Humans Were Defenseless | Small Bones #Shorts
 
+**Live:** https://www.youtube.com/shorts/e5S6eDWYskA
+
 **Description:**
 
 They laughed at a small old lady and her list of banned weapons. One of them did not laugh.
