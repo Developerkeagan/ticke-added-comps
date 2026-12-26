@@ -9,7 +9,7 @@ def grade(a,bloom=.55):
     a=1-(1-a)*(1-np.clip(b*bloom,0,1));y,x=np.mgrid[-1:1:h*1j,-1:1:w*1j];v=1-.20*np.clip((x*x*.75+y*y*.75)-.35,0,2)[...,None];return np.clip(a*v,0,1)
 def one(model,d,F,n,out,first=0,last=0):
     import numpy as np;os.environ['TH']='1';sys.argv=['tween',model,d,str(F),'1',out];import tween
-    a,h,w=tween.L(0);p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(FPS),'-i','-','-vf','scale=1920:1080:flags=lanczos,unsharp=5:5:0.45','-c:v','libx264','-crf','14','-preset','veryfast','-threads','1','-pix_fmt','yuv420p',out+'.tmp.mp4'],stdin=subprocess.PIPE)
+    a,h,w=tween.L(0);p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(FPS),'-i','-','-vf','scale='+('1080:1920' if h>w else '1920:1080')+':flags=lanczos,unsharp=5:5:0.45','-c:v','libx264','-crf','14','-preset','veryfast','-threads','1','-pix_fmt','yuv420p',out+'.tmp.mp4'],stdin=subprocess.PIPE)
     for k in range(n):
         x=k/FPS*F;i=int(x+1e-6);f=grade(np.clip(tween.mid(i,x-i)[0],0,1).transpose(1,2,0).astype(np.float32))
         if first and k<first:f=f*(k/first)

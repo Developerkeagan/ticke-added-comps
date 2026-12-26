@@ -2,6 +2,8 @@
 
 **Title:** The Most Dangerous Species | Small Bones Ep. 1
 
+**Live:** https://www.youtube.com/watch?v=o6Nat14fK_U
+
 **Thumbnail:** `thumbnail.jpg`
 
 **Description:**

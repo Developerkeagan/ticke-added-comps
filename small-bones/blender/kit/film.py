@@ -2,7 +2,7 @@
 python film.py <episode shots.py> <shot> [still u | bench]    Finished frames are skipped, so a stopped render just carries on."""
 from mars import *
 import time,json,sys
-OUT=os.environ.get('SB_OUT','out');W_,H_=1280,720;SHOTS={}
+OUT=os.environ.get('SB_OUT','out');W_,H_=map(int,os.environ.get('SB_SIZE','1280x720').split('x'));SHOTS={}
 def shot(name,at,fps=4,spp=2,exp=0,bloom=.12,**k):
     def d(f):SHOTS[name]=dict(f=f,name=name,at=at,fps=fps,spp=spp,exp=exp,bloom=bloom,**k);return f
     return d
@@ -27,7 +27,7 @@ def dolly(a,b,p,q=None,lens=40,lens2=None,focus=None,f=2.8,shake=0,e=True):
 def shoot(S,T,mode=None,u=None,start=0,end=None):
     t0=time.time();reset('#000',0);s=bpy.context.scene;bpy.ops.preferences.addon_enable(module='io_scene_gltf2');up=S['f'](T);print('built',S['name'],round(time.time()-t0),flush=True);d=f"{OUT}/{S['name']}";os.makedirs(d,exist_ok=True)
     if mode=='still':
-        setup(S['spp'] if len(sys.argv)<6 else int(sys.argv[5]),S['exp'],960,540);up(u*T,T);s.render.filepath=f"{OUT}/still_{S['name']}_{u}.jpg";bpy.ops.render.render(write_still=True);print('still',round(time.time()-t0));return
+        setup(S['spp'] if len(sys.argv)<6 else int(sys.argv[5]),S['exp'],W_*3//4,H_*3//4);up(u*T,T);s.render.filepath=f"{OUT}/still_{S['name']}_{u}.jpg";bpy.ops.render.render(write_still=True);print('still',round(time.time()-t0));return
     setup(S['spp'],S['exp']);n=int(math.ceil(T*S['fps']))+2;R=range(n) if mode!='bench' else range(0,4)
     if end:R=range(start,min(end,n))
     st=getattr(up,'stateful',False)
