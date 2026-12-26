@@ -578,7 +578,7 @@ def c18(T):
 @shot('c19','b16-.25',K,3)
 def c19(T):
     "that's idiotic. How long to turn it?"
-    M,c=hill(1.0,(60,200,-6));P,X=trio(M,general=False,pos=dict(ilse=(-.35,.2,.55),tunde=(.55,-.55,PI-.55)));p=P['ilse'];z=p.H.h+M.h(0,0);l=lamp((-3,-5,5),(0,0,z-.1),240,s=1.2);an=ash(160,(4,4,3),(0,0,z-.2),r=.006);key(z,-.35,.2,.8);mv=dolly((1.05,-1.45,z-.06),(.95,-1.30,z-.08),(-.25,.2,z-.16),lens=36)
+    M,c=hill(1.0,(60,200,-6));P,X=trio(M,general=False,pos=dict(ilse=(-.35,.2,.55),tunde=(.55,-.55,PI-.55)));p=P['ilse'];z=p.H.h+M.h(0,0);l=lamp((-3,-5,5),(0,0,z-.1),240,s=1.2);an=ash(160,(4,4,3),(0,0,z-.2),r=.006);area((-1.7,-1.0,z+.35),(-.35,.2,z-.1),.7,38,'#ffe6c8');area((1.9,.5,z+.7),(.55,-.5,z),.5,14,'#ff9a5a');mv=dolly((1.05,-1.45,z-.06),(.95,-1.30,z-.08),(-.25,.2,z-.16),lens=36)
     def up(t,T):flick(l,t);p(t,look=(.55,-.55,z-.2),talk=float(t<.95 or 1.3<t<2.7),browDown=.6*(1-ss(1,1.6,t)),browOuterUp=.4*ss(1,1.6,t));P['tunde'](t,look=(-.35,.2,z-.12));ride(X);an(t);mv(t/T,t)
     return up
 @shot('c20','b17-.2',K,3)
